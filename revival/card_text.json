@@ -1,0 +1,1202 @@
+{
+ "https://skylanderscharacterlist.com/atlas-of-ages-gear/": {
+  "title": "Atlas of Ages (Gear)",
+  "text": "When you draw a card, if owner is active, gain a copy of that card."
+ },
+ "https://skylanderscharacterlist.com/beam-splitter-gear/": {
+  "title": "Beam Splitter (Gear)",
+  "text": "When owner deals damage to one or more enemies, slice each other enemy for 10 damage."
+ },
+ "https://skylanderscharacterlist.com/chromatic-bauble-gear/": {
+  "title": "Chromatic Bauble (Gear)",
+  "text": "At the end of your turn, restore 20 health to your active ally."
+ },
+ "https://skylanderscharacterlist.com/duplicator-mark-ii-gear/": {
+  "title": "Duplicator Mark II (Gear)",
+  "text": "When owner attacks, gain a non-character card of the active enemy\u2019s element."
+ },
+ "https://skylanderscharacterlist.com/arkeyan-desk-fan-relic/": {
+  "title": "Arkeyan Desk Fan (Relic)",
+  "text": "Give each ally +10 power."
+ },
+ "https://skylanderscharacterlist.com/azurite-weathervane-relic/": {
+  "title": "Azurite Weathervane (Relic)",
+  "text": "Give each ally +20 power. Give each enemy -20 power."
+ },
+ "https://skylanderscharacterlist.com/jet-vac-skylander/": {
+  "title": "Jet-Vac (Skylander)",
+  "text": "Erratic Vortex \u2013 Swap in a random sideline enemy."
+ },
+ "https://skylanderscharacterlist.com/stormblade-skylander/": {
+  "title": "Stormblade (Skylander)",
+  "text": "Feather Blades \u2013 Slice a random enemy for 20 damage."
+ },
+ "https://skylanderscharacterlist.com/whirlwind-skylander/": {
+  "title": "Whirlwind (Skylander)",
+  "text": "Dragon\u2019s Wisdom \u2013 Give each other ally +1 XP."
+ },
+ "https://skylanderscharacterlist.com/beam-barrage-spell/": {
+  "title": "Beam Barrage (Spell)",
+  "text": "Randomly slice your enemies for 110 damage."
+ },
+ "https://skylanderscharacterlist.com/drainy-day-spell/": {
+  "title": "Drainy Day (Spell)",
+  "text": "When any ally deals damage this turn, restore that much health to it."
+ },
+ "https://skylanderscharacterlist.com/dust-devil-spell/": {
+  "title": "Dust Devil (Spell)",
+  "text": "Crush an enemy character for 60 damage. Swap it in."
+ },
+ "https://skylanderscharacterlist.com/finishing-blow-spell/": {
+  "title": "Finishing Blow (Spell)",
+  "text": "KO a frontline enemy with 70 or less health."
+ },
+ "https://skylanderscharacterlist.com/forked-lightning-spell/": {
+  "title": "Forked Lightning (Spell)",
+  "text": "Shock an enemy for 60 damage. Shock each other enemy for 40 damage."
+ },
+ "https://skylanderscharacterlist.com/gust-spell/": {
+  "title": "Gust (Spell)",
+  "text": "Swap in a character."
+ },
+ "https://skylanderscharacterlist.com/heart-of-the-rainbow-spell/": {
+  "title": "Heart of the Rainbow (Spell)",
+  "text": "Restore 50 health to each ally for each rank it has."
+ },
+ "https://skylanderscharacterlist.com/lightning-claw-stance-spell/": {
+  "title": "Lightning Claw Stance (Spell)",
+  "text": "Until your next turn, give Stormblade +70 power and the active enemy -70 power."
+ },
+ "https://skylanderscharacterlist.com/lightning-strike-spell/": {
+  "title": "Lightning Strike (Spell)",
+  "text": "Shock a frontline enemy for 110 damage."
+ },
+ "https://skylanderscharacterlist.com/shock-spell/": {
+  "title": "Shock (Spell)",
+  "text": "Shock a frontline enemy for 40 damage."
+ },
+ "https://skylanderscharacterlist.com/shower-of-sparks-spell/": {
+  "title": "Shower of Sparks (Spell)",
+  "text": "Shock each enemy for 30 damage."
+ },
+ "https://skylanderscharacterlist.com/smoke-screen-spell/": {
+  "title": "Smoke Screen (Spell)",
+  "text": "Enemy abilities, attacks, and spells deal -30 damage until your next turn."
+ },
+ "https://skylanderscharacterlist.com/splintering-gale-spell/": {
+  "title": "Splintering Gale (Spell)",
+  "text": "Draw two cards. Slice each frontline enemy for 10 damage for each energy those cards cost."
+ },
+ "https://skylanderscharacterlist.com/strafing-run-spell/": {
+  "title": "Strafing Run (Spell)",
+  "text": "Shoot three random enemies for 80, 60, and 40 damage."
+ },
+ "https://skylanderscharacterlist.com/sucks-to-be-you-spell/": {
+  "title": "Sucks to Be You (Spell)",
+  "text": "The active enemy attacks itself."
+ },
+ "https://skylanderscharacterlist.com/suction-abduction-spell/": {
+  "title": "Suction Abduction (Spell)",
+  "text": "Jet-Vac steals an enemy gear."
+ },
+ "https://skylanderscharacterlist.com/thunder-and-lightning-spell/": {
+  "title": "Thunder and Lightning (Spell)",
+  "text": "Blast each enemy for 30 damage. At the start of your next turn, shock the active enemy for 60 damage."
+ },
+ "https://skylanderscharacterlist.com/tiny-twister-spell/": {
+  "title": "Tiny Twister (Spell)",
+  "text": "Swap in a random sideline enemy. Crush the active enemy for 10 damage."
+ },
+ "https://skylanderscharacterlist.com/twisted-crystals-spell/": {
+  "title": "Twisted Crystals (Spell)",
+  "text": "Replace the highest cost card in your hand. Slice an enemy 10 damage for each energy that card costs."
+ },
+ "https://skylanderscharacterlist.com/whiplash-bash-spell/": {
+  "title": "Whiplash Bash (Spell)",
+  "text": "Bash the active enemy for 40 damage. If it swapped this turn, bash it for 100 damage instead."
+ },
+ "https://skylanderscharacterlist.com/whirl-and-swirl-spell/": {
+  "title": "Whirl and Swirl (Spell)",
+  "text": "Whirlwind drains 80 health from the active enemy."
+ },
+ "https://skylanderscharacterlist.com/windfall-spell/": {
+  "title": "Windfall (Spell)",
+  "text": "Draw two cards."
+ },
+ "https://skylanderscharacterlist.com/crystal-cudgel-gear/": {
+  "title": "Crystal Cudgel (Gear)",
+  "text": "+10 power for each crystal you have."
+ },
+ "https://skylanderscharacterlist.com/dragons-circlet-gear/": {
+  "title": "Dragon's Circlet (Gear)",
+  "text": "At the start of your turn, if the owner is active, shock the active enemy for 60 damage."
+ },
+ "https://skylanderscharacterlist.com/my-fathers-hammer-gear/": {
+  "title": "My Father's Hammer (Gear)",
+  "text": "x2 power"
+ },
+ "https://skylanderscharacterlist.com/rip-chain-gear/": {
+  "title": "Rip Chain (Gear)",
+  "text": "+30 power. When enemy attacks owner, bash that enemy for 30 damage."
+ },
+ "https://skylanderscharacterlist.com/cobalt-cornerstone-relic/": {
+  "title": "Cobalt Cornerstone (Relic)",
+  "text": "Enemy attacks deal -40 damage."
+ },
+ "https://skylanderscharacterlist.com/prophetic-pick-relic/": {
+  "title": "Prophetic Pick (Relic)",
+  "text": "At the start of your turn, gain 1 energy."
+ },
+ "https://skylanderscharacterlist.com/crusher-skylander/": {
+  "title": "Crusher (Skylander)",
+  "text": "Golem\u2019s Strength \u2013 Give Crusher +10 power."
+ },
+ "https://skylanderscharacterlist.com/flashwing-skylander/": {
+  "title": "Flashwing (Skylander)",
+  "text": "Shield Lattice \u2013 Until your next turn, give each enemy -20 spell damage while Flashwing is active."
+ },
+ "https://skylanderscharacterlist.com/smash-hit-skylander/": {
+  "title": "Smash Hit (Skylander)",
+  "text": "Ground Pound \u2013 Snare the active enemy."
+ },
+ "https://skylanderscharacterlist.com/chain-sweep-spell/": {
+  "title": "Chain Sweep (Spell)",
+  "text": "Bash each enemy for 30 damage. Randomly swap them."
+ },
+ "https://skylanderscharacterlist.com/concussion-spell/": {
+  "title": "Concussion (Spell)",
+  "text": "Bash the active enemy for 50 damage. If it has 50 or less health, snare it."
+ },
+ "https://skylanderscharacterlist.com/crystalline-crust-spell/": {
+  "title": "Crystalline Crust (Spell)",
+  "text": "Give Flashwing +50 max health. If you have seven of more crystals, give her +50 power."
+ },
+ "https://skylanderscharacterlist.com/drop-the-hammer-spell/": {
+  "title": "Drop the Hammer (Spell)",
+  "text": "Crusher attacks an enemy. If Crusher is rank 3, the attack deals double damage."
+ },
+ "https://skylanderscharacterlist.com/earthquake-spell/": {
+  "title": "Earthquake (Spell)",
+  "text": "Crush each enemy for 100 damage."
+ },
+ "https://skylanderscharacterlist.com/excavate-spell/": {
+  "title": "Excavate (Spell)",
+  "text": "Gain a crystal."
+ },
+ "https://skylanderscharacterlist.com/fault-assault-spell/": {
+  "title": "Fault Assault (Spell)",
+  "text": "Crush each enemy for 30 damage. KO each enemy with 50 or less health."
+ },
+ "https://skylanderscharacterlist.com/harmonic-pulse-spell/": {
+  "title": "Harmonic Pulse (Spell)",
+  "text": "Shock a frontline enemy for 10 damage for each crystal you have."
+ },
+ "https://skylanderscharacterlist.com/hit-and-run-spell/": {
+  "title": "Hit and Run (Spell)",
+  "text": "Bash a frontline enemy for 40 damage for each card in the enemy hand."
+ },
+ "https://skylanderscharacterlist.com/hurling-boulder-spell/": {
+  "title": "Hurling Boulder (Spell)",
+  "text": "Crush a frontline enemy for 60 damage."
+ },
+ "https://skylanderscharacterlist.com/landslide-spell/": {
+  "title": "Landslide (Spell)",
+  "text": "Randomly crush your enemies for 150 damage."
+ },
+ "https://skylanderscharacterlist.com/meteor-strike-spell/": {
+  "title": "Meteor Strike (Spell)",
+  "text": "Crush each frontline enemy for 250 damage."
+ },
+ "https://skylanderscharacterlist.com/quicksand-spell/": {
+  "title": "Quicksand (Spell)",
+  "text": "Snare the active enemy. Give it -30 power until your next turn."
+ },
+ "https://skylanderscharacterlist.com/reflective-ray-spell/": {
+  "title": "Reflective Ray (Spell)",
+  "text": "Shock each enemy for the damage equal to the damage dealt to Flashwing last turn."
+ },
+ "https://skylanderscharacterlist.com/rock-rolld-spell/": {
+  "title": "Rock Roll'd (Spell)",
+  "text": "Crusher attacks each enemy."
+ },
+ "https://skylanderscharacterlist.com/rock-solid-spell/": {
+  "title": "Rock Solid (Spell)",
+  "text": "Give your active ally +30 max health."
+ },
+ "https://skylanderscharacterlist.com/skylithium-scale-spell/": {
+  "title": "Skylithium Scale (Spell)",
+  "text": "Gain a crystal."
+ },
+ "https://skylanderscharacterlist.com/static-pulse-spell/": {
+  "title": "Static Pulse (Spell)",
+  "text": "Snare the active enemy. If you have seven or more crystals, shock it for 60 damage."
+ },
+ "https://skylanderscharacterlist.com/stone-stare-spell/": {
+  "title": "Stone Stare (Spell)",
+  "text": "Shock an enemy character for 30 damage. Mute it and snare it."
+ },
+ "https://skylanderscharacterlist.com/take-it-for-granite-spell/": {
+  "title": "Take It For Granite (Spell)",
+  "text": "Give Crusher +70 max health."
+ },
+ "https://skylanderscharacterlist.com/the-motherlode-spell/": {
+  "title": "The Motherlode (Spell)",
+  "text": "Gain two crystals."
+ },
+ "https://skylanderscharacterlist.com/unstoppa-boulder-spell/": {
+  "title": "Unstoppa-Boulder (Spell)",
+  "text": "Crush a frontline enemy for 90 damage."
+ },
+ "https://skylanderscharacterlist.com/hot-pants-gear/": {
+  "title": "Hot Pants (Gear)",
+  "text": "At the end of owner\u2019s turn, afflict it for 20 damage."
+ },
+ "https://skylanderscharacterlist.com/magma-core-gear/": {
+  "title": "Magma Core (Gear)",
+  "text": "At the start of your turn, if owner is active, gain a non-character fire spell."
+ },
+ "https://skylanderscharacterlist.com/mood-ring-gear/": {
+  "title": "Mood Ring (Gear)",
+  "text": "+40 power if owner was damaged last turn."
+ },
+ "https://skylanderscharacterlist.com/nitro-tank-gear/": {
+  "title": "Nitro Tank (Gear)",
+  "text": "Owner can swap an extra time each turn."
+ },
+ "https://skylanderscharacterlist.com/brimstone-relic/": {
+  "title": "Brimstone (Relic)",
+  "text": "You and your allies get x2 spell damage."
+ },
+ "https://skylanderscharacterlist.com/noxious-firebrand-relic/": {
+  "title": "Noxious Firebrand (Relic)",
+  "text": "Your enemies can\u2019t gain health."
+ },
+ "https://skylanderscharacterlist.com/eruptor-skylander/": {
+  "title": "Eruptor (Skylander)",
+  "text": "Scorching Fumes \u2013 You and your allies get +10 spell damage this turn."
+ },
+ "https://skylanderscharacterlist.com/hot-head-skylander/": {
+  "title": "Hot Head (Skylander)",
+  "text": "Boiling Over \u2013 Give Hot Head +10 power this turn. If he was damaged last turn, give him +30 power instead."
+ },
+ "https://skylanderscharacterlist.com/spitfire-skylander/": {
+  "title": "Spitfire (Skylander)",
+  "text": "Nitro Blast \u2013 Blast the active enemy for 40 damage."
+ },
+ "https://skylanderscharacterlist.com/5th-degree-burn-spell/": {
+  "title": "5th Degree Burn (Spell)",
+  "text": "Shock an enemy for 70 damage. The damage can\u2019t be reduced. That enemy can\u2019t gain health until your next turn."
+ },
+ "https://skylanderscharacterlist.com/auto-fire-spell/": {
+  "title": "Auto Fire (Spell)",
+  "text": "Randomly shoot your enemies for damage equal to Spitfire\u2019s power."
+ },
+ "https://skylanderscharacterlist.com/burning-rubber-spell/": {
+  "title": "Burning Rubber (Spell)",
+  "text": "Bash a frontline enemy for 40 damage. This card costs 3 less if you\u2019ve already played a spell this turn."
+ },
+ "https://skylanderscharacterlist.com/fireball-spell/": {
+  "title": "Fireball (Spell)",
+  "text": "Blast an enemy for 90 damage."
+ },
+ "https://skylanderscharacterlist.com/fire-hose-spell/": {
+  "title": "Fire Hose (Spell)",
+  "text": "Ignite the active enemy for 30 damage. If it\u2019s KO\u2019d this turn, return Fire Hose to your hand."
+ },
+ "https://skylanderscharacterlist.com/flame-wave-spell/": {
+  "title": "Flame Wave (Spell)",
+  "text": "Crush each frontline enemy for 40 damage. Blast each sideline enemy for 20 damage."
+ },
+ "https://skylanderscharacterlist.com/fuel-for-the-fire-spell/": {
+  "title": "Fuel for the Fire (Spell)",
+  "text": "Gain 4 energy."
+ },
+ "https://skylanderscharacterlist.com/heat-stroke-spell/": {
+  "title": "Heat Stroke (Spell)",
+  "text": "Blast each enemy for damage equal to its power."
+ },
+ "https://skylanderscharacterlist.com/mad-energy-spell/": {
+  "title": "Mad Energy (Spell)",
+  "text": "Gain 1 energy. If Hot Head was damaged last turn, gain 2 energy instead."
+ },
+ "https://skylanderscharacterlist.com/melt-down-spell/": {
+  "title": "Melt Down (Spell)",
+  "text": "Blast each enemy for 40 damage. If Hot Head was damaged last turn, destroy enemy gear."
+ },
+ "https://skylanderscharacterlist.com/metalmorphosis-spell/": {
+  "title": "Metalmorphosis (Spell)",
+  "text": "Turn an enemy gear into Molten Metal."
+ },
+ "https://skylanderscharacterlist.com/nitromethane-boost-spell/": {
+  "title": "Nitromethane Boost (Spell)",
+  "text": "When Spitfire deals damage this turn, he deals 20 extra damage."
+ },
+ "https://skylanderscharacterlist.com/pyroclastic-blast-spell/": {
+  "title": "Pyroclastic Blast (Spell)",
+  "text": "Randomly blast your enemies for 80 damage. At the end of your next turn, repeat."
+ },
+ "https://skylanderscharacterlist.com/slow-burn-spell/": {
+  "title": "Slow Burn (Spell)",
+  "text": "Blast the active enemy for 40 damage. At the end of your next turn, repeat."
+ },
+ "https://skylanderscharacterlist.com/soul-scorch-spell/": {
+  "title": "Soul Scorch (Spell)",
+  "text": "Brand an enemy character for 100 damage. When it plays a character card, afflicts it for 50 damage."
+ },
+ "https://skylanderscharacterlist.com/stoke-the-flame-spell/": {
+  "title": "Stoke the Flame (Spell)",
+  "text": "Blast a frontline enemy for 70 damage. If you\u2019ve already played a spell this turn, blast it for 140 damage instead."
+ },
+ "https://skylanderscharacterlist.com/temperature-tantrum-spell/": {
+  "title": "Temperature Tantrum (Spell)",
+  "text": "Blast each frontline enemy for 130 damage. If Hot Head is rank 3, he can\u2019t be swapped out until your next turn."
+ },
+ "https://skylanderscharacterlist.com/thermal-vent-spell/": {
+  "title": "Thermal Vent (Spell)",
+  "text": "Gain 5 energy."
+ },
+ "https://skylanderscharacterlist.com/too-hot-to-handle-spell/": {
+  "title": "Too Hot to Handle (Spell)",
+  "text": "Afflict an enemy character for 20 damage. If it has a gear, afflict it for 50 damage instead."
+ },
+ "https://skylanderscharacterlist.com/torchnado-spell/": {
+  "title": "Torchnado (Spell)",
+  "text": "Blast a frontline enemy and another random enemy for 60 damage."
+ },
+ "https://skylanderscharacterlist.com/trial-by-fire-spell/": {
+  "title": "Trial By Fire (Spell)",
+  "text": "Ignite your active ally for 30 damage. Give it +60 power this turn."
+ },
+ "https://skylanderscharacterlist.com/resurrection-ring-gear/": {
+  "title": "Resurrection Ring (Gear)",
+  "text": "When owner is KO\u2019d, revive it with 80 health and destroy the Resurrection Ring."
+ },
+ "https://skylanderscharacterlist.com/scorncrow-gear/": {
+  "title": "Scorncrow (Gear)",
+  "text": "While owner is active, give the active enemy -20 power."
+ },
+ "https://skylanderscharacterlist.com/ten-gallon-hat-gear/": {
+  "title": "Ten Gallon Hat (Gear)",
+  "text": "At the start of your turn, randomly I\u2019ve your active ally +10 power or +20 max health."
+ },
+ "https://skylanderscharacterlist.com/thorncaster-gear/": {
+  "title": "Thorncaster (Gear)",
+  "text": "At the end of your turn, if owner is active, add 1 to the cost of a random card in the enemy hand."
+ },
+ "https://skylanderscharacterlist.com/ageless-bonsai-relic/": {
+  "title": "Ageless Bonsai (Relic)",
+  "text": "At the end of your turn, gain a non-character Life spell."
+ },
+ "https://skylanderscharacterlist.com/heart-of-the-forest-relic/": {
+  "title": "Heart of the Forest (Relic)",
+  "text": "When an ally attacks, give it +10 max health."
+ },
+ "https://skylanderscharacterlist.com/food-fight-skylander/": {
+  "title": "Food Fight (Skylander)",
+  "text": "Fruits and Veggies \u2013 Restore 10 health to a random ally. Shoot a random enemy for 10 damage."
+ },
+ "https://skylanderscharacterlist.com/stealth-elf-skylander/": {
+  "title": "Stealth Elf (Skylander)",
+  "text": "Enchanted Blades \u2013 Give Stealth Elf +20 power until the end of your next turn."
+ },
+ "https://skylanderscharacterlist.com/tree-rex-skylander/": {
+  "title": "Tree Rex (Skylander)",
+  "text": "Overgrowth \u2013 Give Tree Rex +20 max health."
+ },
+ "https://skylanderscharacterlist.com/all-you-can-eat-spell/": {
+  "title": "All You Can Eat (Spell)",
+  "text": "Retore 60 health to each ally. Give +40 power to each ally at max health."
+ },
+ "https://skylanderscharacterlist.com/back-to-your-roots-spell/": {
+  "title": "Back to Your Roots (Spell)",
+  "text": "Restore Tree Rex to max health."
+ },
+ "https://skylanderscharacterlist.com/bloom-spell/": {
+  "title": "Bloom (Spell)",
+  "text": "Draw three cards."
+ },
+ "https://skylanderscharacterlist.com/collective-strength-spell/": {
+  "title": "Collective Strength (Spell)",
+  "text": "Give your active ally extra power this turn equal to your other allies\u2019 combined power."
+ },
+ "https://skylanderscharacterlist.com/cull-the-weak-spell/": {
+  "title": "Cull the Weak (Spell)",
+  "text": "Stealth Elf attacks the least healthy enemy. If the attack KO\u2019s that enemy, give Stealth Elf +1 rank."
+ },
+ "https://skylanderscharacterlist.com/feast-of-fury-spell/": {
+  "title": "Feast of Fury (Spell)",
+  "text": "Each ally attacks a random enemy."
+ },
+ "https://skylanderscharacterlist.com/grape-shot-spell/": {
+  "title": "Grape Shot (Spell)",
+  "text": "Shoot each enemy character for 30 damage. Give them -30 power until your next turn."
+ },
+ "https://skylanderscharacterlist.com/growth-spurt-spell/": {
+  "title": "Growth Spurt (Spell)",
+  "text": "Set an ally to rank 3."
+ },
+ "https://skylanderscharacterlist.com/juice-box-spell/": {
+  "title": "Juice Box (Spell)",
+  "text": "Restore 20 health."
+ },
+ "https://skylanderscharacterlist.com/leafy-greens-spell/": {
+  "title": "Leafy Greens (Spell)",
+  "text": "Restore 50 health to an ally. Give it +20 power."
+ },
+ "https://skylanderscharacterlist.com/muscle-sprouts-spell/": {
+  "title": "Muscle Sprouts (Spell)",
+  "text": "Give your active ally +10 power."
+ },
+ "https://skylanderscharacterlist.com/natures-fury-spell/": {
+  "title": "Nature's Fury (Spell)",
+  "text": "Give your active ally +30 power."
+ },
+ "https://skylanderscharacterlist.com/nightshade-oil-spell/": {
+  "title": "Nightshade Oil (Spell)",
+  "text": "Until the end of your next turn, give Stealth Elf +20 power and whenever she attacks an enemy, mute it."
+ },
+ "https://skylanderscharacterlist.com/ninja-strike-spell/": {
+  "title": "Ninja Strike (Spell)",
+  "text": "Stealth Elf attacks an enemy."
+ },
+ "https://skylanderscharacterlist.com/pump-it-up-spell/": {
+  "title": "Pump It Up (Spell)",
+  "text": "Give an ally extra max health equal to its power."
+ },
+ "https://skylanderscharacterlist.com/root-spell/": {
+  "title": "Root (Spell)",
+  "text": "Snare the active enemy."
+ },
+ "https://skylanderscharacterlist.com/sap-of-the-ancients-spell/": {
+  "title": "Sap of the Ancients (Spell)",
+  "text": "Give one of your characters +50 power. Gain one of its character cards. That card costs 0."
+ },
+ "https://skylanderscharacterlist.com/tap-and-sap-spell/": {
+  "title": "Tap and Sap (Spell)",
+  "text": "Snare an enemy character. Tree Rex drains 30 max health from it."
+ },
+ "https://skylanderscharacterlist.com/tree-party-spell/": {
+  "title": "Tree Party (Spell)",
+  "text": "When Tree Rex gains health this turn, each other ally gains that much health."
+ },
+ "https://skylanderscharacterlist.com/tree-wrecked-spell/": {
+  "title": "Tree Wrecked (Spell)",
+  "text": "Destroy the active enemy\u2019s gear. If Tree Rex is rank 3, restore 80 health to him."
+ },
+ "https://skylanderscharacterlist.com/tribal-lore-spell/": {
+  "title": "Tribal Lore (Spell)",
+  "text": "Give each ally +1 rank."
+ },
+ "https://skylanderscharacterlist.com/tricksters-trap-spell/": {
+  "title": "Trickster's Trap (Spell)",
+  "text": "Swap in an enemy. Snare it."
+ },
+ "https://skylanderscharacterlist.com/ampli-flier-gear/": {
+  "title": "Ampli-Flier (Gear)",
+  "text": "While owner is active, you and your allies get +20 spell damage."
+ },
+ "https://skylanderscharacterlist.com/soda-fountain-gear/": {
+  "title": "Soda Fountain (Gear)",
+  "text": "At the end of your turn, gain a non-character spell of your active ally\u2019s element."
+ },
+ "https://skylanderscharacterlist.com/star-shell-stopper-gear/": {
+  "title": "Star Shell Stopper (Gear)",
+  "text": "At the start of your turn, if Ninjini is bottled up, shoot the active enemy for 40 damage."
+ },
+ "https://skylanderscharacterlist.com/warp-hat-gear/": {
+  "title": "Warp Hat (Gear)",
+  "text": "At the end of each turn, swap in owner."
+ },
+ "https://skylanderscharacterlist.com/arcane-prism-relic/": {
+  "title": "Arcane Prism (Relic)",
+  "text": "When you play a spell, shock a random enemy for 40 damage."
+ },
+ "https://skylanderscharacterlist.com/obs-wand-relic/": {
+  "title": "Ob's Wand (Relic)",
+  "text": "Your characters\u2019 abilities cost 2 less."
+ },
+ "https://skylanderscharacterlist.com/ninjini-skylander/": {
+  "title": "Ninjini (Skylander)",
+  "text": "Genie\u2019s Hideout \u2013 Bottle up Ninjini. Ninjini receives -30 damage from all sources while she is in her bottle."
+ },
+ "https://skylanderscharacterlist.com/pop-fizz-skylander/": {
+  "title": "Pop Fizz (Skylander)",
+  "text": "Strange Brew \u2013 Gain a non-character spell."
+ },
+ "https://skylanderscharacterlist.com/spyro-skylander/": {
+  "title": "Spyro (Skylander)",
+  "text": "Dragon Breath \u2013 Blast each enemy for 10 damage."
+ },
+ "https://skylanderscharacterlist.com/abraca-stab-ra-spell/": {
+  "title": "Abraca-Stab-Ra (Spell)",
+  "text": "Give Ninjini +80 power until the end of your next turn."
+ },
+ "https://skylanderscharacterlist.com/abra-kaboom-spell/": {
+  "title": "Abra-Kaboom (Spell)",
+  "text": "Blast a random enemy for 50 damage."
+ },
+ "https://skylanderscharacterlist.com/bottle-clocked-spell/": {
+  "title": "Bottle Clocked (Spell)",
+  "text": "Bash the active enemy for 150 damage. If Ninjini is rank 3, bottle her up."
+ },
+ "https://skylanderscharacterlist.com/buurrrp-spell/": {
+  "title": "Buurrrp! (Spell)",
+  "text": "Afflict each enemy for 70 damage. Subdue Pop Fizz."
+ },
+ "https://skylanderscharacterlist.com/chuggernaut-spell/": {
+  "title": "Chuggernaut (Spell)",
+  "text": "Give Pop Fizz +70 power and +70 max health. Mute him until he is KO\u2019d."
+ },
+ "https://skylanderscharacterlist.com/dragon-dive-spell/": {
+  "title": "Dragon Dive (Spell)",
+  "text": "Bash an enemy character for 80 damage. Give it -80 power until your next turn."
+ },
+ "https://skylanderscharacterlist.com/essence-ignition-spell/": {
+  "title": "Essence Ignition (Spell)",
+  "text": "Gain a non-character spell of an enemy\u2019s element. Blast that enemy for 10 damage for each energy that card costs."
+ },
+ "https://skylanderscharacterlist.com/fizz-bang-spell/": {
+  "title": "Fizz! Bang! (Spell)",
+  "text": "Shoot a random enemy for 50 damage. Remove a rank from a random enemy. Snare a random enemy."
+ },
+ "https://skylanderscharacterlist.com/fortune-telling-spell/": {
+  "title": "Fortune Telling (Spell)",
+  "text": "View three spells from your deck. Gain one of them."
+ },
+ "https://skylanderscharacterlist.com/horns-first-spell/": {
+  "title": "Horns First (Spell)",
+  "text": "Bash the active enemy for 100 damage. Swap in a random sideline enemy."
+ },
+ "https://skylanderscharacterlist.com/loco-potion-spell/": {
+  "title": "Loco-Potion (Spell)",
+  "text": "Bash a frontline enemy for 60 damage. Subdue Pop Fizz."
+ },
+ "https://skylanderscharacterlist.com/magic-mayhem-spell/": {
+  "title": "Magic Mayhem (Spell)",
+  "text": "Randomly shock your enemies for 120 damage."
+ },
+ "https://skylanderscharacterlist.com/mind-reader-spell/": {
+  "title": "Mind Reader (Spell)",
+  "text": "Gain a copy of a non-character spell from the enemy deck."
+ },
+ "https://skylanderscharacterlist.com/nether-warp-spell/": {
+  "title": "Nether Warp (Spell)",
+  "text": "Afflict an enemy character for 100 damage. Give it -100 power until your next turn."
+ },
+ "https://skylanderscharacterlist.com/orbital-strike-spell/": {
+  "title": "Orbital Strike (Spell)",
+  "text": "Shoot each enemy for 50 damage."
+ },
+ "https://skylanderscharacterlist.com/rerun-spell/": {
+  "title": "Rerun (Spell)",
+  "text": "Gain all non-character cards played last turn."
+ },
+ "https://skylanderscharacterlist.com/rippling-pulse-spell/": {
+  "title": "Rippling Pulse (Spell)",
+  "text": "Shock a frontline enemy for 40 damage. If you\u2019ve played another spell this turn, shock each other enemy for 40 damage."
+ },
+ "https://skylanderscharacterlist.com/sigil-of-the-dragon-spell/": {
+  "title": "Sigil of the Dragon (Spell)",
+  "text": "Brand an enemy for 40 damage. Spells cost 1 less on your next turn."
+ },
+ "https://skylanderscharacterlist.com/spyromania-spell/": {
+  "title": "Spyromania (Spell)",
+  "text": "Randomly blast your enemies for 140 damage. If an enemy is dealt 40 or more damage this way, destroy its gear."
+ },
+ "https://skylanderscharacterlist.com/switcheroo-spell/": {
+  "title": "Switcheroo (Spell)",
+  "text": "Swap in an enemy character. Shock it for 40 damage."
+ },
+ "https://skylanderscharacterlist.com/thought-theft-spell/": {
+  "title": "Thought Theft (Spell)",
+  "text": "Gain copies of three non-character spells from the enemy deck."
+ },
+ "https://skylanderscharacterlist.com/wishful-thinking-spell/": {
+  "title": "Wishful Thinking (Spell)",
+  "text": "Gain two non-character cards. If Ninjini is bottled up, gain three non-character cards instead."
+ },
+ "https://skylanderscharacterlist.com/arkeyan-battle-armor-gear/": {
+  "title": "Arkeyan Battle Armor (Gear)",
+  "text": "At the start of your turn, if owner is active, give it +30 power and +30 max health until this gear is destroyed."
+ },
+ "https://skylanderscharacterlist.com/bombrero-gear/": {
+  "title": "Bombrero (Gear)",
+  "text": "When owner deals damage to an enemy, blast that enemy for 20 extra damage and blast owner for 10 damage."
+ },
+ "https://skylanderscharacterlist.com/cog-of-war-gear/": {
+  "title": "Cog of War (Gear)",
+  "text": "+10 power, +40 max health"
+ },
+ "https://skylanderscharacterlist.com/galvanic-armor-gear/": {
+  "title": "Galvanic Armor (Gear)",
+  "text": "+50 power. If owner did not attack last turn, attacks deal -50 damage to it."
+ },
+ "https://skylanderscharacterlist.com/the-double-izer-gear/": {
+  "title": "The Double-izer (Gear)",
+  "text": "Owner\u2019s attacks, abilities and character spells deal double damage."
+ },
+ "https://skylanderscharacterlist.com/forcefield-generator-relic/": {
+  "title": "Forcefield Generator (Relic)",
+  "text": "Reduce damage from enemy attacks against each ally to 10."
+ },
+ "https://skylanderscharacterlist.com/krankcases-cage-relic/": {
+  "title": "Krankcase's Cage (Relic)",
+  "text": "At the end of your turn, afflict each enemy for 10 damage for each rank it has."
+ },
+ "https://skylanderscharacterlist.com/mobile-generator-relic/": {
+  "title": "Mobile Generator (Relic)",
+  "text": "At the start of each player\u2019s turn, that player gains 2 energy."
+ },
+ "https://skylanderscharacterlist.com/countdown-skylander/": {
+  "title": "Countdown (Skylander)",
+  "text": "Short Fuse \u2013 Blast a frontline enemy for 40 damage. Blast Countdown for 20 damage."
+ },
+ "https://skylanderscharacterlist.com/jawbreaker-skylander/": {
+  "title": "Jawbreaker (Skylander)",
+  "text": "Overclock \u2013 Give Jawbreaker +50 power this turn."
+ },
+ "https://skylanderscharacterlist.com/trigger-happy-skylander/": {
+  "title": "Trigger Happy (Skylander)",
+  "text": "Custom Mods \u2013 Give an ally with a gear +10 power until its gear is destroyed."
+ },
+ "https://skylanderscharacterlist.com/about-to-blow-spell/": {
+  "title": "About to Blow (Spell)",
+  "text": "At the start of your next turn, if Countdown is active, blast each frontline enemy for 100 damage."
+ },
+ "https://skylanderscharacterlist.com/backblast-spell/": {
+  "title": "Backblast (Spell)",
+  "text": "Shoot a frontline enemy for 100 damage. Blast your sideline allies for 50 damage."
+ },
+ "https://skylanderscharacterlist.com/bowl-of-boom-spell/": {
+  "title": "Bowl of Boom (Spell)",
+  "text": "Blast Countdown and each enemy for 60 damage."
+ },
+ "https://skylanderscharacterlist.com/call-to-arms-spell/": {
+  "title": "Call to Arms (Spell)",
+  "text": "Give a random gear to each ally."
+ },
+ "https://skylanderscharacterlist.com/copycat-spell/": {
+  "title": "Copycat (Spell)",
+  "text": "Give a copy of a character\u2019s gear to your active ally."
+ },
+ "https://skylanderscharacterlist.com/do-you-feel-lucky-spell/": {
+  "title": "Do You Feel Lucky? (Spell)",
+  "text": "Flip a coin onto each enemy. On heads, shoot that enemy for 120 damage. On tails, shoot it for 60 damage."
+ },
+ "https://skylanderscharacterlist.com/haywire-spell/": {
+  "title": "Haywire (Spell)",
+  "text": "Give Jawbreaker +10 power. Gain a crystal."
+ },
+ "https://skylanderscharacterlist.com/jackpot-spell/": {
+  "title": "Jackpot (Spell)",
+  "text": "Shoot a frontline enemy for 70 damage. If Trigger Happy has a gear, shoot each other enemy for 70 damage."
+ },
+ "https://skylanderscharacterlist.com/merchant-of-menace-spell/": {
+  "title": "Merchant of Menace (Spell)",
+  "text": "Give a random ungeared character you control Cog of War. Give a random enemy Hot Pants."
+ },
+ "https://skylanderscharacterlist.com/power-pummel-spell/": {
+  "title": "Power Pummel (Spell)",
+  "text": "Jawbreaker attacks up to two random enemies."
+ },
+ "https://skylanderscharacterlist.com/put-a-gun-on-it-spell/": {
+  "title": "Put a Gun on It (Spell)",
+  "text": "Give each ally +20 power while it has a gear."
+ },
+ "https://skylanderscharacterlist.com/re-fuse-spell/": {
+  "title": "Re-Fuse (Spell)",
+  "text": "Destroy a gear. Blast each enemy for 10 damage for each energy that gear costs."
+ },
+ "https://skylanderscharacterlist.com/rummage-spell/": {
+  "title": "Rummage (Spell)",
+  "text": "Gain a non-character gear card."
+ },
+ "https://skylanderscharacterlist.com/sabotage-spell/": {
+  "title": "Sabotage (Spell)",
+  "text": "Blast an enemy for 60 damage. If it has a gear, blast each other enemy for 10 damage."
+ },
+ "https://skylanderscharacterlist.com/short-circuit-spell/": {
+  "title": "Short Circuit (Spell)",
+  "text": "Destroy a gear or relic."
+ },
+ "https://skylanderscharacterlist.com/skylithium-surge-spell/": {
+  "title": "Skylithium Surge (Spell)",
+  "text": "At the end of the next enemy turn, each player gains a crystal."
+ },
+ "https://skylanderscharacterlist.com/starting-from-scrap-spell/": {
+  "title": "Starting from Scrap (Spell)",
+  "text": "Destroy each enemy gear and relic."
+ },
+ "https://skylanderscharacterlist.com/surprise-a-tech-spell/": {
+  "title": "Surprise-A-Tech (Spell)",
+  "text": "Shoot an enemy for damage equal to your active ally\u2019s power."
+ },
+ "https://skylanderscharacterlist.com/virtual-ram-spell/": {
+  "title": "Virtual Ram (Spell)",
+  "text": "Give Jawbreaker extra power this turn equal to the active enemy\u2019s power."
+ },
+ "https://skylanderscharacterlist.com/warly-birds-spell/": {
+  "title": "Warly Birds (Spell)",
+  "text": "Slice each enemy for 80 damage."
+ },
+ "https://skylanderscharacterlist.com/blades-of-gory-gear/": {
+  "title": "Blades of Gory (Gear)",
+  "text": "When owner swaps, slice the active enemy for 50 damage."
+ },
+ "https://skylanderscharacterlist.com/cursed-choker-gear/": {
+  "title": "Cursed Choker (Gear)",
+  "text": "At the end of the owner\u2019s turn, give it -10 power and -10 max health."
+ },
+ "https://skylanderscharacterlist.com/titans-hilt-gear/": {
+  "title": "Titan's Hilt (Gear)",
+  "text": "+50 power if owner hasn\u2019t swapped this turn."
+ },
+ "https://skylanderscharacterlist.com/vanishing-cloak-gear/": {
+  "title": "Vanishing Cloak (Gear)",
+  "text": "At the end of your turn, if owner is active, swap it out for your healthiest sideline ally."
+ },
+ "https://skylanderscharacterlist.com/forgotten-headstone-relic/": {
+  "title": "Forgotten Headstone (Relic)",
+  "text": "Give each enemy -20 power."
+ },
+ "https://skylanderscharacterlist.com/masker-minds-prison-relic/": {
+  "title": "Masker Mind's Prison (Relic)",
+  "text": "At the start of your turn, swap in the least healthy enemy character and afflict it for 20 damage."
+ },
+ "https://skylanderscharacterlist.com/vampiric-vial-relic/": {
+  "title": "Vampiric Vial (Relic)",
+  "text": "At the start of your turn, Vampiric Vial drains 20 max health from the active enemy."
+ },
+ "https://skylanderscharacterlist.com/hex-skylander/": {
+  "title": "Hex (Skylander)",
+  "text": "Witch\u2019s Curse \u2013 Give an enemy -10 max health."
+ },
+ "https://skylanderscharacterlist.com/krypt-king-skylander/": {
+  "title": "Krypt King (Skylander)",
+  "text": "Grave Resolve \u2013 Restore 30 health to Krypt King if he hasn\u2019t swapped this turn."
+ },
+ "https://skylanderscharacterlist.com/roller-brawl-skylander/": {
+  "title": "Roller Brawl (Skylander)",
+  "text": "Fearsome Charge \u2013 Bash a frontline enemy for 10 damage. If Roller Brawl swapped this turn, bash it for 40 damage instead."
+ },
+ "https://skylanderscharacterlist.com/alluring-charm-spell/": {
+  "title": "Alluring Charm (Spell)",
+  "text": "Restore health to Hex equal to an enemy\u2019s power. At the end of the next enemy turn, swap it in."
+ },
+ "https://skylanderscharacterlist.com/bat-attack-spell/": {
+  "title": "Bat Attack (Spell)",
+  "text": "Your active ally drains 40 health from an enemy character."
+ },
+ "https://skylanderscharacterlist.com/boo-spell/": {
+  "title": "Boo! (Spell)",
+  "text": "Afflict a frontline enemy for 20 damage. Swap in a random sideline enemy."
+ },
+ "https://skylanderscharacterlist.com/close-shave-spell/": {
+  "title": "Close Shave (Spell)",
+  "text": "Shock each enemy for 30 damage. If Roller Brawl swapped this turn, shock them for 50 damage instead."
+ },
+ "https://skylanderscharacterlist.com/cutting-ahead-spell/": {
+  "title": "Cutting Ahead (Spell)",
+  "text": "Roller Brawl drains a level from an enemy character."
+ },
+ "https://skylanderscharacterlist.com/disco-brawl-spell/": {
+  "title": "Disco Brawl (Spell)",
+  "text": "Slice the healthiest enemy character for 30 damage. Repeat this twice. Swap in the last enemy damage this way."
+ },
+ "https://skylanderscharacterlist.com/foreboding-curse-spell/": {
+  "title": "Foreboding Curse (Spell)",
+  "text": "At the end of the next enemy turn, set an enemy character\u2019s health to 10."
+ },
+ "https://skylanderscharacterlist.com/graveyard-grudge-match-spell/": {
+  "title": "Graveyard Grudge Match (Spell)",
+  "text": "Two random enemies attack each other."
+ },
+ "https://skylanderscharacterlist.com/impending-doom-spell/": {
+  "title": "Impending Doom (Spell)",
+  "text": "At the end of the next enemy turn, afflict each enemy for 80 damage."
+ },
+ "https://skylanderscharacterlist.com/jinxed-spell/": {
+  "title": "Jinxed (Spell)",
+  "text": "At the end of the next enemy turn, afflict an enemy for 70 damage."
+ },
+ "https://skylanderscharacterlist.com/leeching-mist-spell/": {
+  "title": "Leeching Mist (Spell)",
+  "text": "Give each enemy -50 power until your next turn. Restore 50 health to each ally."
+ },
+ "https://skylanderscharacterlist.com/lights-out-spell/": {
+  "title": "Lights Out (Spell)",
+  "text": "Snare and mute the active enemy."
+ },
+ "https://skylanderscharacterlist.com/mine-blown-spell/": {
+  "title": "Mine Blown (Spell)",
+  "text": "Blast each enemy for 30 damage. Swap in a random sideline ally."
+ },
+ "https://skylanderscharacterlist.com/raise-your-hands-spell/": {
+  "title": "Raise Your Hands (Spell)",
+  "text": "Krypt King drains 20 health from the active enemy. Snare it."
+ },
+ "https://skylanderscharacterlist.com/restless-spirit-spell/": {
+  "title": "Restless Spirit (Spell)",
+  "text": "Revive a KO\u2019d ally with 150 health. At the end of your next turn, afflict it for 150 damage."
+ },
+ "https://skylanderscharacterlist.com/show-me-the-mummy-spell/": {
+  "title": "Show Me the Mummy (Spell)",
+  "text": "Bash the active enemy for 180 damage. Mute it."
+ },
+ "https://skylanderscharacterlist.com/slice-of-life-spell/": {
+  "title": "Slice of Life (Spell)",
+  "text": "Pick an enemy character. Each of your allies drains 20 health from it."
+ },
+ "https://skylanderscharacterlist.com/soul-survivor-spell/": {
+  "title": "Soul Survivor (Spell)",
+  "text": "KO a sideline ally. Give your active ally extra power equal to the KO\u2019d ally\u2019s power."
+ },
+ "https://skylanderscharacterlist.com/swarm-welcome-spell/": {
+  "title": "Swarm Welcome (Spell)",
+  "text": "Krypt King drains health equal to his power from an enemy character."
+ },
+ "https://skylanderscharacterlist.com/touch-of-darkness-spell/": {
+  "title": "Touch of Darkness (Spell)",
+  "text": "Set an enemy to rank 1 with 0 XP."
+ },
+ "https://skylanderscharacterlist.com/weaken-spell/": {
+  "title": "Weaken (Spell)",
+  "text": "Afflict the active enemy for 40 damage. Give it -40 power until your next turn."
+ },
+ "https://skylanderscharacterlist.com/amulet-of-healing-gear/": {
+  "title": "Amulet of Healing (Gear)",
+  "text": "At the end of your turn, restore 10 health to owner."
+ },
+ "https://skylanderscharacterlist.com/electric-eel-gear/": {
+  "title": "Electric Eel (Gear)",
+  "text": "+30 power. When owner attacks an enemy that has gear, mute it."
+ },
+ "https://skylanderscharacterlist.com/mermasquid-buckler-gear/": {
+  "title": "Mermasquid Buckler (Gear)",
+  "text": "Enemy abilities, attacks, and character spells deal -30 damage to owner."
+ },
+ "https://skylanderscharacterlist.com/xl500-scope-gear/": {
+  "title": "XL500 Scope (Gear)",
+  "text": "When owner deals damage to a sideline enemy, it deals 40 extra damage."
+ },
+ "https://skylanderscharacterlist.com/chill-bills-cooler-relic/": {
+  "title": "Chill Bill's Cooler (Relic)",
+  "text": "At the start of your turn, afflict the active enemy for 50 damage and mute it."
+ },
+ "https://skylanderscharacterlist.com/everflowing-fountain-relic/": {
+  "title": "Everflowing Fountain (Relic)",
+  "text": "At the start of your turn, restore 40 health to your active ally."
+ },
+ "https://skylanderscharacterlist.com/krakens-beak-relic/": {
+  "title": "Kraken's Beak (Relic)",
+  "text": "When an ally swaps in, restore 30 health to it and give it +30 power this turn."
+ },
+ "https://skylanderscharacterlist.com/rip-tide-skylander/": {
+  "title": "Rip Tide (Skylander)",
+  "text": "Fish Feast \u2013 Restore 10 health to each ally."
+ },
+ "https://skylanderscharacterlist.com/snap-shot-skylander/": {
+  "title": "Snap Shot (Skylander)",
+  "text": "Sharpshooter \u2013 Shoot an enemy for 20 damage."
+ },
+ "https://skylanderscharacterlist.com/wash-buckler-skylander/": {
+  "title": "Wash Buckler (Skylander)",
+  "text": "Muckshot \u2013 Give the active enemy -30 power until your next turn."
+ },
+ "https://skylanderscharacterlist.com/can-of-kelp-spell/": {
+  "title": "Can of Kelp (Spell)",
+  "text": "Restore 50 health to Wash Buckler. Give him +50 power this turn."
+ },
+ "https://skylanderscharacterlist.com/douse-spell/": {
+  "title": "Douse (Spell)",
+  "text": "Blast each enemy for 40 damage. Mute them."
+ },
+ "https://skylanderscharacterlist.com/flash-flood-spell/": {
+  "title": "Flash Flood (Spell)",
+  "text": "Crush each enemy for 20 damage. Swap in the least healthy enemy."
+ },
+ "https://skylanderscharacterlist.com/go-fish-spell/": {
+  "title": "Go Fish (Spell)",
+  "text": "Swap in an enemy. Gain a non-character card of its element."
+ },
+ "https://skylanderscharacterlist.com/healing-rain-spell/": {
+  "title": "Healing Rain (Spell)",
+  "text": "Restore 40 health to each ally."
+ },
+ "https://skylanderscharacterlist.com/hook-shot-spell/": {
+  "title": "Hook Shot (Spell)",
+  "text": "Swap in an enemy character. Snap Shot drains 40 health from it."
+ },
+ "https://skylanderscharacterlist.com/ice-storm-spell/": {
+  "title": "Ice Storm (Spell)",
+  "text": "Mute each enemy. Snare each enemy with 200 or less health. Subdue each enemy with 100 or less health."
+ },
+ "https://skylanderscharacterlist.com/jellyfish-squall-spell/": {
+  "title": "Jellyfish Squall (Spell)",
+  "text": "Restore 20 health to each ally. Shock each enemy for 20 damage."
+ },
+ "https://skylanderscharacterlist.com/paralyzing-ink-spell/": {
+  "title": "Paralyzing Ink (Spell)",
+  "text": "Afflict each enemy for 60 damage. Snare them."
+ },
+ "https://skylanderscharacterlist.com/ride-the-wave-spell/": {
+  "title": "Ride the Wave (Spell)",
+  "text": "Swap in a sideline ally. It attacks the active enemy."
+ },
+ "https://skylanderscharacterlist.com/rust-spell/": {
+  "title": "Rust (Spell)",
+  "text": "Turn an enemy gear to Rusted Junk."
+ },
+ "https://skylanderscharacterlist.com/shark-attack-spell/": {
+  "title": "Shark Attack (Spell)",
+  "text": "Slice an enemy already damaged this turn for 90 extra damage."
+ },
+ "https://skylanderscharacterlist.com/snow-blind-spell/": {
+  "title": "Snow Blind (Spell)",
+  "text": "Afflict each enemy character for 20 damage. Give them -20 power until your next turn."
+ },
+ "https://skylanderscharacterlist.com/splish-splash-spell/": {
+  "title": "Splish Splash (Spell)",
+  "text": "Swap in your ally with the most power. Swap in the least healthy enemy."
+ },
+ "https://skylanderscharacterlist.com/stink-or-swim-spell/": {
+  "title": "Stink or Swim (Spell)",
+  "text": "Snare each enemy. When any enemy attacks or plays a card next turn, swap in a random sidelined enemy."
+ },
+ "https://skylanderscharacterlist.com/tangled-kelp-spell/": {
+  "title": "Tangled Kelp (Spell)",
+  "text": "Subdue an enemy. Destroy its gear."
+ },
+ "https://skylanderscharacterlist.com/tidal-wave-spell/": {
+  "title": "Tidal Wave (Spell)",
+  "text": "Crush each enemy for 50 damage. Give them -50 power until your next turn."
+ },
+ "https://skylanderscharacterlist.com/traptanium-arrow-spell/": {
+  "title": "Traptanium Arrow (Spell)",
+  "text": "Shoot an enemy character for 80 damage. Mute it."
+ },
+ "https://skylanderscharacterlist.com/trick-shot-spell/": {
+  "title": "Trick Shot (Spell)",
+  "text": "Shoot a sideline enemy for 80 damage. Shoot a random frontline enemy for 60 damage."
+ },
+ "https://skylanderscharacterlist.com/waterfall-spell/": {
+  "title": "Waterfall (Spell)",
+  "text": "Restore 50 health to each ally. Unmute, unsubdue, and unsnare them."
+ },
+ "https://skylanderscharacterlist.com/whale-whomp-spell/": {
+  "title": "Whale Whomp (Spell)",
+  "text": "Bash the active enemy for 100 damage. Bash it for 40 extra damage for each of its character cards in the enemy hand."
+ },
+ "https://skylanderscharacterlist.com/bladed-bracers-gear/": {
+  "title": "Bladed Bracers (Gear)",
+  "text": "+20 power, +70 max health"
+ },
+ "https://skylanderscharacterlist.com/chalk-albatross-gear/": {
+  "title": "Chalk Albatross (Gear)",
+  "text": "When owner swaps, snare it."
+ },
+ "https://skylanderscharacterlist.com/ghost-swords-gear/": {
+  "title": "Ghost Swords (Gear)",
+  "text": "+20 power"
+ },
+ "https://skylanderscharacterlist.com/rawhide-buckler-gear/": {
+  "title": "Rawhide Buckler (Gear)",
+  "text": "+20 max health"
+ },
+ "https://skylanderscharacterlist.com/shield-of-elements-gear/": {
+  "title": "Shield of Elements (Gear)",
+  "text": "Elemental spells deal -20 damage to owner."
+ },
+ "https://skylanderscharacterlist.com/shiny-helmet-gear/": {
+  "title": "Shiny Helmet (Gear)",
+  "text": "Attacks deal -30 damage to owner."
+ },
+ "https://skylanderscharacterlist.com/sky-iron-shield-gear/": {
+  "title": "Sky Iron Shield (Gear)",
+  "text": "+60 max health"
+ },
+ "https://skylanderscharacterlist.com/training-sword-gear/": {
+  "title": "Training Sword (Gear)",
+  "text": "+10 power"
+ },
+ "https://skylanderscharacterlist.com/arkeyan-ice-chest-relic/": {
+  "title": "Arkeyan Ice Chest (Relic)",
+  "text": "At the end of your turn, restore 10 health to each ally."
+ },
+ "https://skylanderscharacterlist.com/crystal-of-clarity-relic/": {
+  "title": "Crystal of Clarity (Relic)",
+  "text": "Your non-elemental cards cost 1 less."
+ },
+ "https://skylanderscharacterlist.com/dusty-megaphone-relic/": {
+  "title": "Dusty Megaphone (Relic)",
+  "text": "Give each ally +30 power."
+ },
+ "https://skylanderscharacterlist.com/anvilanche-spell/": {
+  "title": "Anvilanche (Spell)",
+  "text": "Crush each enemy for 80 damage."
+ },
+ "https://skylanderscharacterlist.com/anvilite-spell/": {
+  "title": "Anvilite (Spell)",
+  "text": "Bonk an enemy for 10 damage."
+ },
+ "https://skylanderscharacterlist.com/anvil-rain-spell/": {
+  "title": "Anvil Rain (Spell)",
+  "text": "Crush each enemy for 40 damage."
+ },
+ "https://skylanderscharacterlist.com/archers-volley-spell/": {
+  "title": "Archer's Volley (Spell)",
+  "text": "Shoot each sideline enemy for 60 damage."
+ },
+ "https://skylanderscharacterlist.com/bait-spell/": {
+  "title": "Bait (Spell)",
+  "text": "Swap in an enemy."
+ },
+ "https://skylanderscharacterlist.com/break-spell/": {
+  "title": "Break (Spell)",
+  "text": "Destroy an enemy gear or relic."
+ },
+ "https://skylanderscharacterlist.com/charge-spell/": {
+  "title": "Charge (Spell)",
+  "text": "Your active ally attacks the active enemy."
+ },
+ "https://skylanderscharacterlist.com/critical-care-spell/": {
+  "title": "Critical Care (Spell)",
+  "text": "Restore 80 health to your frontline allies."
+ },
+ "https://skylanderscharacterlist.com/energize-spell/": {
+  "title": "Energize (Spell)",
+  "text": "Give your active ally +10 power this turn."
+ },
+ "https://skylanderscharacterlist.com/entangle-spell/": {
+  "title": "Entangle (Spell)",
+  "text": "Snare the active enemy."
+ },
+ "https://skylanderscharacterlist.com/eons-judgement-spell/": {
+  "title": "Eon's Judgement (Spell)",
+  "text": "Blast each enemy for 80 damage. Restore 80 health to each ally."
+ },
+ "https://skylanderscharacterlist.com/exer-size-spell/": {
+  "title": "Exer-Size (Spell)",
+  "text": "Give your active ally +20 power."
+ },
+ "https://skylanderscharacterlist.com/first-aid-spell/": {
+  "title": "First Aid (Spell)",
+  "text": "Restore 20 health to your active ally. If it hasn\u2019t swapped this turn, restore 60 health to it instead."
+ },
+ "https://skylanderscharacterlist.com/goodie-bag-spell/": {
+  "title": "Goodie Bag (Spell)",
+  "text": "Gain a non-character card that costs 1."
+ },
+ "https://skylanderscharacterlist.com/healing-elixir-spell/": {
+  "title": "Healing Elixir (Spell)",
+  "text": "Restore 40 health."
+ },
+ "https://skylanderscharacterlist.com/hearty-meal-spell/": {
+  "title": "Hearty Meal (Spell)",
+  "text": "Restore 20 health to each ally."
+ },
+ "https://skylanderscharacterlist.com/hit-the-books-spell/": {
+  "title": "Hit the Books (Spell)",
+  "text": "Draw two cards."
+ },
+ "https://skylanderscharacterlist.com/intimidate-spell/": {
+  "title": "Intimidate (Spell)",
+  "text": "Give the active enemy -20 power until your next turn."
+ },
+ "https://skylanderscharacterlist.com/jab-spell/": {
+  "title": "Jab (Spell)",
+  "text": "Jab a frontline enemy for 20 damage."
+ },
+ "https://skylanderscharacterlist.com/medivac-spell/": {
+  "title": "Medivac (Spell)",
+  "text": "Restore 30 health to your active ally. Swap it out."
+ },
+ "https://skylanderscharacterlist.com/mining-101-spell/": {
+  "title": "Mining 101 (Spell)",
+  "text": "Gain a crystal."
+ },
+ "https://skylanderscharacterlist.com/northern-lights-spell/": {
+  "title": "Northern Lights (Spell)",
+  "text": "Gain a character card for each ally."
+ },
+ "https://skylanderscharacterlist.com/portal-blast-spell/": {
+  "title": "Portal Blast (Spell)",
+  "text": "Blast an enemy for 70 damage."
+ },
+ "https://skylanderscharacterlist.com/portal-rupture-spell/": {
+  "title": "Portal Rupture (Spell)",
+  "text": "Randomly shock your enemies for 70 damage."
+ },
+ "https://skylanderscharacterlist.com/potion-of-power-spell/": {
+  "title": "Potion of Power (Spell)",
+  "text": "Give your active ally +50 power this turn."
+ },
+ "https://skylanderscharacterlist.com/power-surge-spell/": {
+  "title": "Power Surge (Spell)",
+  "text": "You and your allies get +10 spell damage until the end of your next turn."
+ },
+ "https://skylanderscharacterlist.com/restoring-ray-spell/": {
+  "title": "Restoring Ray (Spell)",
+  "text": "Restore 100 health to each frontline ally."
+ },
+ "https://skylanderscharacterlist.com/scry-spell/": {
+  "title": "Scry (Spell)",
+  "text": "View three cards from your deck. Gain one of them."
+ },
+ "https://skylanderscharacterlist.com/shamans-salve-spell/": {
+  "title": "Shaman's Salve (Spell)",
+  "text": "Restore 60 health to an ally."
+ },
+ "https://skylanderscharacterlist.com/showdown-spell/": {
+  "title": "Showdown (Spell)",
+  "text": "KO each sideline character. Set each active character to rank 3."
+ },
+ "https://skylanderscharacterlist.com/shush-spell/": {
+  "title": "Shush (Spell)",
+  "text": "Give your enemy -30 power until your next turn. Mute it."
+ },
+ "https://skylanderscharacterlist.com/smash-spell/": {
+  "title": "Smash (Spell)",
+  "text": "Destroy an enemy gear."
+ },
+ "https://skylanderscharacterlist.com/snack-attack-spell/": {
+  "title": "Snack Attack (Spell)",
+  "text": "Your active ally drains 50 health from an enemy."
+ },
+ "https://skylanderscharacterlist.com/snipe-spell/": {
+  "title": "Snipe (Spell)",
+  "text": "Shoot an enemy for 80 damage."
+ },
+ "https://skylanderscharacterlist.com/stomp-spell/": {
+  "title": "Stomp (Spell)",
+  "text": "Crush each frontline enemy for 100 damage."
+ },
+ "https://skylanderscharacterlist.com/stumble-spell/": {
+  "title": "Stumble (Spell)",
+  "text": "Bash the active enemy for 30 damage. Snare it."
+ },
+ "https://skylanderscharacterlist.com/sudden-swarm-spell/": {
+  "title": "Sudden Swarm (Spell)",
+  "text": "Sting two random enemies for 20 damage each."
+ },
+ "https://skylanderscharacterlist.com/the-tempest-spell/": {
+  "title": "The Tempest (Spell)",
+  "text": "Discard your elemental cards. Randomly shock your enemies for 10 damage for each energy those cards cost."
+ },
+ "https://skylanderscharacterlist.com/vaccinate-spell/": {
+  "title": "Vaccinate (Spell)",
+  "text": "Give your active ally +10 max health."
+ },
+ "https://skylanderscharacterlist.com/wallop-spell/": {
+  "title": "Wallop (Spell)",
+  "text": "Bash a frontline enemy for 80 damage."
+ },
+ "https://skylanderscharacterlist.com/feel-my-pain/": {
+  "title": "Feel My Pain (Spell)",
+  "text": "Punish the active enemy for damage equal to the damage on Hot Head."
+ },
+ "https://skylanderscharacterlist.com/eons-might/": {
+  "title": "Eon's Might (Spell)",
+  "text": "Give your active ally +100 power this turn."
+ }
+}

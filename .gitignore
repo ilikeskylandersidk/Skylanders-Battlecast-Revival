@@ -1,0 +1,11 @@
+# Game files (large, not ours to share)
+*.apk
+*.obb
+com.activision.skylanders.battlecast.sl/
+
+# This PC only: progress, logs, signing key
+revival/save.json
+revival/installed.txt
+revival/signing.keystore
+*.log
+__pycache__/

@@ -1,0 +1,99 @@
+"""Read card, character and deck definitions from the game's own APK + OBB.
+
+Usage: py -I extract_data.py <apk> <obb>   ->  writes gamedata.json next to this script.
+"""
+import json
+import re
+import struct
+import sys
+import zipfile
+from pathlib import Path
+
+PATH_RE = re.compile(rb"jsonfiles/definitions/(cards|characters|decks|missions|buffs)/([a-z0-9_\-]+)")
+DIALOG_RE = re.compile(
+    rb'"dialogLocsKey"\s*:\s*"([^"\r\n]+)"\s*,\s*"dialog(?:Text)?"\s*:\s*"((?:[^"\\\r\n]|\\.)*)"')
+
+
+def text_asset(data, brace):
+    """Unity TextAsset layout: [len][name][pad to 4][len][text]. `brace` is near the text start."""
+    for start in range(brace, max(brace - 8, 3), -1):
+        size = struct.unpack_from("<i", data, start - 4)[0]
+        if not 0 < size <= len(data) - start:
+            continue
+        for name_len in range(1, 100):
+            name_at = start - 4 - (name_len + 3) // 4 * 4
+            if name_at < 4:
+                break
+            if struct.unpack_from("<i", data, name_at - 4)[0] != name_len:
+                continue
+            name = data[name_at:name_at + name_len]
+            if re.fullmatch(rb"[A-Za-z0-9_\-' ]+", name):
+                return name.decode(), data[start:start + size]
+    return None
+
+
+def main(apk, obb):
+    paths = {}   # lower-case asset name -> definition kind
+    blobs = []
+    for archive in (apk, obb):
+        with zipfile.ZipFile(archive) as z:
+            for entry in z.namelist():
+                if not entry.startswith("assets/bin/Data/") or "/Managed/" in entry:
+                    continue
+                data = z.read(entry)
+                for kind, name in PATH_RE.findall(data):
+                    paths[name.decode()] = kind.decode()
+                blobs.append(data)
+
+    found = {"cards": {}, "characters": {}, "decks": {}, "missions": {}, "buffs": {}}
+    for data in blobs:
+        for match in re.finditer(rb"\{\s*\"", data):
+            asset = text_asset(data, match.start())
+            if not asset:
+                continue
+            name, raw = asset
+            kind = paths.get(name.lower())
+            if not kind or name.startswith("_"):
+                continue
+            text = raw.decode("utf-8-sig", "replace")
+            # The game's parser tolerates comments and trailing commas.
+            text = re.sub(r"(?m)^\s*//.*$", "", text)
+            text = re.sub(r",(\s*[}\]])", r"\1", text)
+            try:
+                found[kind][name] = json.loads(text)
+            except json.JSONDecodeError:
+                found[kind][name] = None  # id is still usable
+
+    # The only English text shipped with the game: a partial file left in for debugging.
+    for data in blobs:
+        at = data.find(struct.pack("<i", 6) + b"loc_en")
+        if at >= 0:
+            size = struct.unpack_from("<i", data, at + 12)[0]
+            text = data[at + 16:at + 16 + size].decode("utf-8-sig", "replace")
+            found["strings"] = json.loads(re.sub(r",(\s*[}\]])", r"\1", text))
+            break
+
+    # Tutorial and dialogue scripts carry the English next to each text key.
+    strings = found.setdefault("strings", {})
+    for data in blobs:
+        for key, line in DIALOG_RE.findall(data):
+            try:
+                text = json.loads(b'"' + line + b'"', strict=False)
+            except ValueError:
+                continue
+            if text:
+                strings.setdefault(key.decode(), text)
+
+    out = Path(__file__).with_name("gamedata.json")
+    out.write_text(json.dumps(found), encoding="utf-8")
+    print(f"strings: {len(found.get('strings', {}))} read")
+    for kind, items in found.items():
+        if kind == "strings":
+            continue
+        expected = sum(1 for n, k in paths.items() if k == kind and not n.startswith("_"))
+        broken = sum(1 for v in items.values() if v is None)
+        print(f"{kind}: {len(items)} of {expected} read, {broken} with unreadable JSON")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
