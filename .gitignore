@@ -9,3 +9,6 @@ revival/installed.txt
 revival/signing.keystore
 *.log
 __pycache__/
+
+# Public copy of the code, kept separately
+github-copy/

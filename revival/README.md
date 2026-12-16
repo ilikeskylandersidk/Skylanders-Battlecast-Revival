@@ -23,13 +23,20 @@ only, so do not buy from an unpatched copy.
 
 Text: the full English file is not in the game files. `server.py` sends what survives (the
 partial `loc_en` file and tutorial lines), names rebuilt from internal names, the labels in
-`ui_text.json`, and card, Skylander ability and buff descriptions from `card_text.json` (taken
-from a fan website by `fetch_card_text.py`). If a raw key such as `some_label` shows up, add it
+`ui_text.json`, card and Skylander ability text from `card_text.json` (taken from a fan website by
+`fetch_card_text.py`), and `effect_text.json`, which holds names and descriptions for villain
+cards, effects and the cards the website lacks. Those were worded from what each card does in the
+game data, not taken from the original game. If a raw key such as `some_label` shows up, add it
 to `ui_text.json` and restart the server and the game.
 
-Still missing:
-- 77 collectable cards have no description; they are listed in `cards_without_text.txt`.
-- 21 descriptions from `loc_en` still show `$` where a number belongs.
+As of 2026-12-16 every card and effect in `gamedata.json` (541 cards, 389 effects) has a name and
+a description. Spot-checked in BlueStacks (collection, villain cards, effects, store).
+Still weak:
+- Jawbreaker Reward and Dr Krankcase's second card (Krankcase Plan) have no rules in the game
+  files, and their text says so.
+- A few effects only have a vague line: some mission rules ("A special rule of this battle") and
+  decorative effects.
+- Spell Punk Tech's "Tech Lesson" card is worded like the other Spell Punk lessons; its data is empty.
 - Five cards' website text disagrees with the game's numbers: Boo!, Portal Blast, Paralyzing
   Ink, Bat Attack, Training Heal Teamswap.
 - Mission briefings are blank.
@@ -57,7 +64,7 @@ without testing.
 |---|---|
 | `Battlecast-patched.apk` | Points at `http://127.0.0.1:8080`; Google sign-in skipped; SCAN and real-money buttons do nothing |
 | `server.py` | Stand-in server; progress in `save.json` |
-| `ui_text.json`, `card_text.json` | Menu labels and card text |
+| `ui_text.json`, `card_text.json`, `effect_text.json` | Menu labels, card text, villain and effect text |
 | `gamedata.json` | Card, character, deck and mission data read from the game files |
 | `launcher.py` | Starts the server and BlueStacks, installs, connects and opens the game |
 | `patch_apk.py` | Rebuilds the patched APK from the original (needs a Java JDK) |

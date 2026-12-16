@@ -87,7 +87,11 @@ def game_strings():
                     text[value] = ""
     real = {k: v for k, v in GAME.get("strings", {}).items() if v != "TRANSLATION NEEDED"}
     labels = json.loads((HERE / "ui_text.json").read_text(encoding="utf-8"))
-    merged = {**text, **labels, **real, **MENU_TEXT}
+    # Written from what each card and effect does in the game data.
+    effects = json.loads((HERE / "effect_text.json").read_text(encoding="utf-8"))
+    # Unfinished text in the game files ("$ATK", "WIP ...") gives way to ours.
+    real = {k: v for k, v in real.items() if k not in effects or not ("$" in v or v.startswith("WIP"))}
+    merged = {**text, **labels, **effects, **real, **MENU_TEXT}
     add_card_text(merged, title)
     for quest, (_, _, name, task) in QUESTS.items():
         merged[f"quest_{quest}_title"], merged[f"quest_{quest}_desc"] = name, task

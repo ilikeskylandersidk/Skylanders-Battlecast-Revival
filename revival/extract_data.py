@@ -41,7 +41,12 @@ def main(apk, obb):
                 if not entry.startswith("assets/bin/Data/") or "/Managed/" in entry:
                     continue
                 data = z.read(entry)
-                for kind, name in PATH_RE.findall(data):
+                for match in PATH_RE.finditer(data):
+                    # The path's length is stored in front of it. Without it, a path that ends on
+                    # a 4-byte boundary picks up the first byte of whatever follows.
+                    size = struct.unpack_from("<i", data, match.start() - 4)[0]
+                    full = PATH_RE.fullmatch(data, match.start(), match.start() + size)
+                    kind, name = (full or match).groups()
                     paths[name.decode()] = kind.decode()
                 blobs.append(data)
 
@@ -53,6 +58,9 @@ def main(apk, obb):
                 continue
             name, raw = asset
             kind = paths.get(name.lower())
+            # Relic effects have no path, so they are recognised by their contents.
+            if not kind and b'"BuffFlags"' in raw and b'"BuffName"' in raw:
+                kind = "buffs"
             if not kind or name.startswith("_"):
                 continue
             text = raw.decode("utf-8-sig", "replace")
