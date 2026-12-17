@@ -31,6 +31,22 @@ CARDS = {c["id"]: c for c in GAME["cards"].values()}
 CHARACTERS = {c["id"]: c for c in GAME["characters"].values()}
 DECKS = {d["id"]: d for d in GAME["decks"].values()}
 
+
+def starter_collection():
+    """What a new player owns before scanning anything: the Skylanders and cards that the
+    forced-deck tutorial and story missions use, so those missions can always be played."""
+    chars, decks = set(), set()
+    for mission in GAME["missions"].values():
+        if mission.get("forcePlayerToUseDeck"):
+            chars.update(mission.get("playerCharacterIDs", []))
+            decks.update(mission.get("playerDeckIDs", []))
+    cards = {c["CardDefId"] for d in DECKS.values()
+             if d.get("CharacterID") in chars or d["id"] in decks for c in d["DeckCards"]}
+    return chars & set(CHARACTERS), cards & set(CARDS)
+
+
+STARTER_CHARACTERS, STARTER_CARDS = starter_collection()
+
 # Daily quests, three at most (the game's limit): id -> (goal, coins, title, what to do).
 QUESTS = {
     "story": (1, 150, "STORY TIME", "Win a story mission you have not beaten yet."),
@@ -236,22 +252,46 @@ def write_save(state):
     os.replace(tmp, SAVE)
 
 
-def xp_info(def_id, count=1):
+MAX_LEVEL = 10
+LEVEL_PRICE = {"common": 50, "rare": 100, "epic": 200, "ultimate": 400}   # coins, times the level
+
+
+def level_price(def_id, level):
+    """Coins to take a card or Skylander from `level` to the next one (0 at the top)."""
+    if level >= MAX_LEVEL:
+        return 0
+    rarity = CARDS.get(def_id, {}).get("CardRarity") or "rare"
+    return LEVEL_PRICE.get(rarity, 100) * level
+
+
+def xp_info(def_id, count=1, state=None):
+    level = (state or {}).get("levels", {}).get(def_id, 1)
     return {
-        "defId": def_id, "playerId": "local", "level": 1, "earnedXp": 0, "maxXp": 100,
-        "heroicLevel": 0, "levelUpPrice": 0, "cardVariant": "None", "isNew": False,
+        "defId": def_id, "playerId": "local", "level": level, "earnedXp": 100, "maxXp": 100,
+        "heroicLevel": 0, "levelUpPrice": level_price(def_id, level), "cardVariant": "None",
+        "isNew": False,
         "purchaseDate": "0", "ownership": {"owned": {"digitalCount": count, "physicalCount": 0}},
     }
 
 
+def card_copies(state, def_id):
+    """Three of each starter card, plus a copy for every scan or store purchase."""
+    base = 3 if def_id in STARTER_CARDS else 0
+    return base + state.get("extra", {}).get(def_id, 0)
+
+
 def owned_cards(state):
-    """Three of every card, plus any copies bought in the store."""
-    extra = state.get("extra", {})
-    return [xp_info(i, 3 + extra.get(i, 0)) for i, c in CARDS.items() if c.get("IsCollectable")]
+    owned = [(i, card_copies(state, i)) for i, c in CARDS.items() if c.get("IsCollectable")]
+    return [xp_info(i, n, state) for i, n in owned if n > 0]
 
 
-def owned_characters():
-    return [xp_info(i) for i, c in CHARACTERS.items() if c.get("IsPlayable")]
+def owns_character(state, def_id):
+    return def_id in STARTER_CHARACTERS or def_id in state.get("unlocked", [])
+
+
+def owned_characters(state):
+    return [xp_info(i, 1, state) for i, c in CHARACTERS.items()
+            if c.get("IsPlayable") and owns_character(state, i)]
 
 
 def scan_card(state, action, body):
@@ -265,9 +305,16 @@ def scan_card(state, action, body):
     serial = f"{body.get('targetName')}:{body.get('serial')}"
     card = CARDS.get(def_id)
     scanned = state.setdefault("scanned", [])
-    copies = 3 + state.get("extra", {}).get(def_id, 0)
+    unlocked = state.setdefault("unlocked", [])
+    if def_id in CHARACTERS and CHARACTERS[def_id].get("IsPlayable"):
+        # A Skylander card unlocks that Skylander, once.
+        status = status_owned if owns_character(state, def_id) else status_available
+        if action == "register" and status == status_available:
+            unlocked.append(def_id)
+        return {"status": status, "cardDefId": def_id, "cardLevel": 1}
+    copies = card_copies(state, def_id)
     if not card or not card.get("IsCollectable") or serial in scanned:
-        status = status_owned          # Skylanders are always owned already
+        status = status_owned          # not a card we know, or this very card was scanned before
     elif copies >= 10:
         status = status_ten_copies
     else:
@@ -276,7 +323,7 @@ def scan_card(state, action, body):
         return {"status": status}
     if status == status_available:
         scanned.append(serial)
-        state.setdefault("extra", {})[def_id] = copies - 2
+        state.setdefault("extra", {})[def_id] = state.get("extra", {}).get(def_id, 0) + 1
     return {"status": status, "cardDefId": def_id or "", "cardLevel": 1}
 
 
@@ -322,8 +369,8 @@ def mission_deck(state, body):
         ) or next(iter(DECKS.values()))
         card_ids = [c["CardDefId"] for c in deck["DeckCards"]]
     return {
-        "cards": [xp_info(i) for i in card_ids],
-        "characters": [xp_info(i) for i in wanted],
+        "cards": [xp_info(i, 1, state) for i in card_ids],
+        "characters": [xp_info(i, 1, state) for i in wanted],
         "usingCustomDeck": bool(custom),
     }
 
@@ -517,8 +564,8 @@ def route(method, key, rest, body, state):
         if rest == "" and method == "GET":
             return {
                 "playerName": state["name"], "customNameSet": True, "coins": state["coins"],
-                "cards": owned_cards(state), "characters": owned_characters(),
-                "cardCount": len(owned_cards(state)), "characterCount": len(owned_characters()),
+                "cards": owned_cards(state), "characters": owned_characters(state),
+                "cardCount": len(owned_cards(state)), "characterCount": len(owned_characters(state)),
                 "characterScore": 0, "playerMatchRecord": {"wins": 0, "losses": 0},
                 "goldenTicketsInventory": {"playerId": "local"},
             }
@@ -551,10 +598,16 @@ def route(method, key, rest, body, state):
                 state["missions"][mission] = max(body.get("progress", 0), state["missions"].get(mission, 0))
         return mission_list(state)
     if key == "commerce" and rest.startswith(("cardlevel/", "characterlevel/")):
-        # Levelling up is not rebuilt. Answer with the card unchanged, or the game shows level 0.
+        # Pay coins to raise a card or Skylander one level (up to 10). The game then asks for the
+        # player data again, so the new level and price come back from there.
         def_id = rest.split("/")[1]
-        owned = owned_cards(state) + owned_characters()
-        return next((c for c in owned if c["defId"] == def_id), xp_info(def_id))
+        levels = state.setdefault("levels", {})
+        level = levels.get(def_id, 1)
+        price = level_price(def_id, level)
+        if level < MAX_LEVEL and state["coins"] >= price:
+            state["coins"] -= price
+            levels[def_id] = level + 1
+        return xp_info(def_id, 1, state)
     if key == "commerce" and rest == "sku":
         # Real-money coin bundles are left out: there is nothing to pay with.
         return {"skus": [{"skuId": i, "price": price} for i, (price, _) in PACKS.items()]}
@@ -597,7 +650,7 @@ def route(method, key, rest, body, state):
 def scan_request(method, path, body, state):
     """The webcam card scanner's own page. Returns (content type, bytes)."""
     names = scan.catalogue(CARDS, STRINGS)
-    # Skylander cards are recognised too; every Skylander is already owned.
+    # Skylander cards are recognised too; scanning one unlocks that Skylander.
     skylanders = {i: STRINGS.get(c.get("characterlockey", ""), "")
                   for i, c in CHARACTERS.items() if c.get("IsPlayable")}
     names.update({i: n for i, n in skylanders.items() if n})
@@ -616,12 +669,15 @@ def scan_request(method, path, body, state):
         except Exception as error:      # shown on the page
             reply = {"error": str(error)}
     elif path == "scan/add" and method == "POST" and body.get("id") in skylanders:
+        if not owns_character(state, body["id"]):
+            state.setdefault("unlocked", []).append(body["id"])
+            write_save(state)
         reply = {"owned": 1}
     elif path == "scan/add" and method == "POST" and body.get("id") in names:
         extra = state.setdefault("extra", {})
         extra[body["id"]] = extra.get(body["id"], 0) + 1
         write_save(state)
-        reply = {"owned": 3 + extra[body["id"]]}
+        reply = {"owned": card_copies(state, body["id"])}
     return "application/json", json.dumps(reply).encode()
 
 

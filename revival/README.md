@@ -53,8 +53,10 @@ Quests: three a day (win a new story mission 150 coins, spin the wheel 50, buy i
 
 Scanning real cards in the game (AR): the game's own SCAN button works with your own Vuforia
 licence key, because the built-in one is canceled. The character appears on the card, using the
-card pictures and 3D models that ship with the game. A card's first scan adds one copy to your
-collection (up to ten). Skylander cards are always owned already. To set it up:
+card pictures and 3D models that ship with the game. You start with a small starter set: the 5
+Skylanders and 80 cards that the tutorial and forced-deck story missions use, three copies of each
+card. Scanning any other Skylander card unlocks that Skylander. Each new printed spell or item card
+adds one copy (up to ten), told apart by the serial notches on its edge. To set it up:
 
 1. Save your Vuforia licence key as `revival\vuforia_key.txt`. It stays on this PC (git-ignored).
 2. Build the version with SCAN switched on: `py -I patch_apk.py <original.apk> --scan`, which
@@ -73,10 +75,20 @@ when BlueStacks starts. Changing the camera in BlueStacks' own settings may undo
 Confirmed 2026-12-17: with the USB camera, the game recognised Stealth Elf (a card shown on a phone
 screen) and she appeared, and the scan reached `card/check`. A printed card has not been tried yet.
 Hold the card flat, large in the frame, well lit; tilt the top of the card away from the camera to
-see the character from the front. The picture can freeze for about 10 seconds when SCAN opens
-(the camera starting). The game pauses its music on the scan screen and restores it on leaving.
+see the character from the front. The camera takes a while to work after you press SCAN: the picture can freeze for about 10
+seconds while the camera starts, so wait before holding up a card. The game pauses its music on the scan screen and restores it on leaving.
 The green button opens a golden ticket panel; tickets are not supported (the "i" popup says so
 with our own placeholder text), and the count is always 0.
+
+Levelling up (Collection, LEVEL UP button): costs coins and runs from level 1 to 10. The price is
+50 / 100 / 200 / 400 coins times the current level for common / rare / epic / ultimate cards
+(Skylanders count as rare). These costs are best guesses, not the game's real values: the real
+costs and how the game earned experience are not known, so the experience bar is always shown full.
+To change them, edit `LEVEL_PRICE` (the coins per rarity) and `MAX_LEVEL` near the top of
+`server.py`, or the formula in `level_price()` right below them, then restart the server (close and
+reopen the game with `Play Battlecast.bat`). The ticket button beside LEVEL UP does nothing. Levels
+are saved in `save.json` under `levels`; whether a higher level changes how a card plays in battle
+has not been checked.
 
 Scanning without a key: while the game is running, open http://127.0.0.1:8080/scan in a browser on
 this PC. It reads the card's printed name from the webcam with the text reader built into Windows
