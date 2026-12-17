@@ -23,7 +23,7 @@ only, so do not buy from an unpatched copy.
 
 Text: the full English file is not in the game files. `server.py` sends what survives (the
 partial `loc_en` file and tutorial lines), names rebuilt from internal names, the labels in
-`ui_text.json`, final names for the non-elemental cards in `card_names.json` (the game files still
+`ui_text.json`, final names (and, for 60 cards, the printed description) in `card_names.json` (the game files still
 hold early names such as "TRAINING DAMAGE 1"; the real names come from the cards on battlecastcards.netlify.app), card and Skylander ability text from `card_text.json` (taken from a fan website by
 `fetch_card_text.py`), and `effect_text.json`, which holds names and descriptions for villain
 cards, effects and the cards the website lacks. Those were worded from what each card does in the

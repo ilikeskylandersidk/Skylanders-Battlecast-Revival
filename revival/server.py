@@ -122,15 +122,17 @@ def game_strings():
 
 
 def add_card_names(text):
-    """Final card names (and descriptions) from card_names.json, for cards whose names in the game
-    files are early placeholders such as "TRAINING DAMAGE 1"."""
+    """Final card names and printed descriptions from card_names.json, for cards whose text in the
+    game files is an early placeholder (names such as "TRAINING DAMAGE 1") or is not what is printed
+    on the card."""
     path = HERE / "card_names.json"
     if not path.exists():
         return
     for key, fix in json.loads(path.read_text(encoding="utf-8")).items():
         card = GAME["cards"].get(key)
         if card:
-            text[card["CardName"]] = fix["name"].upper()
+            if fix.get("name"):
+                text[card["CardName"]] = fix["name"].upper()
             if fix.get("description"):
                 text[card["CardDescription"]] = fix["description"]
 

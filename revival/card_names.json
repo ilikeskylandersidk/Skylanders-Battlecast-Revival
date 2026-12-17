@@ -79,61 +79,79 @@
   "description": "Bonk an enemy for 10 damage."
  },
  "elementalrage": {
-  "name": "Eon's Might"
+  "name": "Eon's Might",
+  "description": "Give your active ally +100 power this turn."
  },
  "training_mute_1": {
-  "name": "Shush"
+  "name": "Shush",
+  "description": "Give an enemy -30 power until next turn. Mute it."
  },
  "training_largeaoe_effect1": {
-  "name": "Eon's Judgement"
+  "name": "Eon's Judgement",
+  "description": "Blast each enemy for 80 damage. Restore 80 health to each ally."
  },
  "training_heal_1": {
   "name": "Restoring Ray"
  },
  "training_heal_swap1": {
-  "name": "Medivac"
+  "name": "Medivac",
+  "description": "Restore 20 health to your active ally, then swap in an ally."
  },
  "training_relic_1": {
-  "name": "Dusty Megaphone"
+  "name": "Dusty Megaphone",
+  "description": "Give your active ally +30 power."
  },
  "pitfight": {
-  "name": "Showdown"
+  "name": "Showdown",
+  "description": "KO each sideline character. Set each active character to rank 3."
  },
  "portalreset": {
-  "name": "The Tempest"
+  "name": "The Tempest",
+  "description": "Discard your elemental cards. Randomly shock your enemies for 10 damage for each energy those cards cost."
  },
  "cauterizingpole": {
-  "name": "Noxious Firebrand"
+  "name": "Noxious Firebrand",
+  "description": "Your enemies can't gain health."
  },
  "bonfirekindling": {
-  "name": "Melt Down"
+  "name": "Melt Down",
+  "description": "Blast each enemy for 40 damage. If Hot Head was damaged last turn, destroy all enemy gear."
  },
  "slaginate": {
-  "name": "Metalmorphosis"
+  "name": "Metalmorphosis",
+  "description": "Turn an enemy gear into Molten Metal."
  },
  "lostinthefire": {
-  "name": "Soul Scorch"
+  "name": "Soul Scorch",
+  "description": "Brand an enemy character for 100 damage. When it plays a character card, afflict it for 50 damage."
  },
  "windtunnel": {
-  "name": "Arkeyan Desk Fan"
+  "name": "Arkeyan Desk Fan",
+  "description": "Give each ally +10 power."
  },
  "sonicboom_common_2": {
-  "name": "Egg Toss"
+  "name": "Egg Toss",
+  "description": "Crack a random enemy for 50 damage."
  },
  "wingtips": {
-  "name": "Beam Splitter"
+  "name": "Beam Splitter",
+  "description": "When owner deals damage to one or more enemies, slice each other enemy for 10 damage."
  },
  "rainbowbubble": {
-  "name": "Chromatic Bauble"
+  "name": "Chromatic Bauble",
+  "description": "At the end of your turn, restore 20 health to your active ally."
  },
  "birdbrain": {
-  "name": "Twisted Crystals"
+  "name": "Twisted Crystals",
+  "description": "Replace the highest cost card in your hand. Slice an enemy for 10 damage for each energy that card costs."
  },
  "teleportattack": {
-  "name": "Strafing Run"
+  "name": "Strafing Run",
+  "description": "Shoot three random enemies for 80, 60, and 40 damage."
  },
  "thunderstorm": {
-  "name": "Thunder and Lightning"
+  "name": "Thunder and Lightning",
+  "description": "Blast each enemy for 30 damage. At the start of your next turn, shock the active enemy for 60 damage."
  },
  "duplicatordd2": {
   "name": "Duplicator Mark II"
@@ -142,91 +160,118 @@
   "name": "Lightning Strike"
  },
  "jurassicbark": {
-  "name": "Tree Party"
+  "name": "Tree Party",
+  "description": "When Tree Rex gains health this turn, each other ally gains that much health."
  },
  "enchanteddaggers": {
-  "name": "Nightshade Oil"
+  "name": "Nightshade Oil",
+  "description": "Until the end of your next turn, give Stealth Elf +20 power and whenever she attacks an enemy, mute it."
  },
  "fertilizer": {
-  "name": "Ten Gallon Hat"
+  "name": "Ten Gallon Hat",
+  "description": "At the start of your turn, randomly give your active ally +10 power or +20 max health."
  },
  "stealthelfepic": {
-  "name": "Cull the Weak"
+  "name": "Cull the Weak",
+  "description": "Stealth Elf attacks the least healthy enemy. If the attack KO's that enemy, give Stealth Elf +1 rank."
  },
  "bramblewand": {
-  "name": "Thorncaster"
+  "name": "Thorncaster",
+  "description": "At the end of your turn, if owner is active, add 1 to the cost of a random card in the enemy hand."
  },
  "aggressiveadaptation": {
-  "name": "Nature's Fury"
+  "name": "Nature's Fury",
+  "description": "Give your active ally +30 power."
  },
  "tricksterstrap": {
   "name": "Trickster's Trap"
  },
  "lingeringlure": {
-  "name": "Alluring Charm"
+  "name": "Alluring Charm",
+  "description": "Restore health to Hex equal to an enemy's power. At the end of the next enemy turn, swap it in."
  },
  "cloakofshadow": {
-  "name": "Vanishing Cloak"
+  "name": "Vanishing Cloak",
+  "description": "At the end of your turn, if owner is active, swap it out for your healthiest sideline ally."
  },
  "trappedmaskermind": {
-  "name": "Masker Mind's Prison"
+  "name": "Masker Mind's Prison",
+  "description": "At the start of your turn, swap in the least healthy enemy character and afflict it for 20 damage."
  },
  "monstermash": {
-  "name": "Slice of Life"
+  "name": "Slice of Life",
+  "description": "Pick an enemy character. Each of your allies drains 20 health from it."
  },
  "bubblingcauldron": {
-  "name": "Cursed Choker"
+  "name": "Cursed Choker",
+  "description": "At the end of owner's turn, give it -10 power and -10 max health."
  },
  "biggerisbetter": {
-  "name": "Titan's Hilt"
+  "name": "Titan's Hilt",
+  "description": "+50 power if owner hasn't swapped this turn"
  },
  "vampiricvile": {
-  "name": "Vampiric Vial"
+  "name": "Vampiric Vial",
+  "description": "At the start of your turn, Vampiric Vial drains 20 max health from the active enemy."
  },
  "timedelasers": {
-  "name": "Static Pulse"
+  "name": "Static Pulse",
+  "description": "Snare the active enemy. If you have seven or more crystals, shock it for 60 damage."
  },
  "smashmouth": {
-  "name": "Concussion"
+  "name": "Concussion",
+  "description": "Bash the active enemy for 50 damage. If it has 50 or less health, snare it."
  },
  "laserbeamlighthouse": {
-  "name": "Dragon's Circlet"
+  "name": "Dragon's Circlet",
+  "description": "At the start of your turn, if owner is active, shock the active enemy for 60 damage."
  },
  "prismbreak_common_1": {
-  "name": "Imprism"
+  "name": "Imprism",
+  "description": "Subdue an enemy."
  },
  "boulderbash": {
-  "name": "Unstoppa-Boulder"
+  "name": "Unstoppa-Boulder",
+  "description": "Crush a frontline enemy for 90 damage."
  },
  "cranialsmash": {
-  "name": "Hit and Run"
+  "name": "Hit and Run",
+  "description": "Bash a frontline enemy for 40 damage for each card in the enemy hand."
  },
  "mydadrocks": {
-  "name": "My Father's Hammer"
+  "name": "My Father's Hammer",
+  "description": "x2 power"
  },
  "bubblesnare": {
-  "name": "Mermasquid Buckler"
+  "name": "Mermasquid Buckler",
+  "description": "Enemy abilities, attacks, and character spells deal -30 damage to owner."
  },
  "swapinfreezeblade": {
-  "name": "Stink or Swim"
+  "name": "Stink or Swim",
+  "description": "Snare each enemy. When any enemy attacks or plays a card next turn, swap in a random sidelined enemy."
  },
  "herecomesthewalrus": {
-  "name": "Chill Bill's Cooler"
+  "name": "Chill Bill's Cooler",
+  "description": "At the start of your turn, afflict the active enemy for 50 damage and mute it."
  },
  "krakensbeak": {
   "name": "Kraken's Beak"
  },
  "dragonsfamiliar": {
-  "name": "Ampli-Flier"
+  "name": "Ampli-Flier",
+  "description": "While owner is active, you and your allies get +20 spell damage."
  },
  "toomuchtodrink": {
-  "name": "Loco-Potion"
+  "name": "Loco-Potion",
+  "description": "Bash a frontline enemy for 60 damage. Subdue Pop Fizz."
  },
  "explosiverunes": {
-  "name": "Arcane Prism"
+  "name": "Arcane Prism",
+  "description": "When you play a spell, shock a random enemy for 40 damage."
  },
  "burninginsight": {
-  "name": "Sigil of the Dragon"
+  "name": "Sigil of the Dragon",
+  "description": "Brand an enemy for 40 damage. Spells cost 1 less on your next turn."
  },
  "abracaboom": {
   "name": "Abra-Kaboom"
@@ -241,15 +286,49 @@
   "name": "Ob's Wand"
  },
  "armsdealer": {
-  "name": "Merchant of Menace"
+  "name": "Merchant of Menace",
+  "description": "Give a random ungeared character you control Cog of War. Give a random enemy Hot Pants."
  },
  "krankitup": {
-  "name": "Krankcase's Cage"
+  "name": "Krankcase's Cage",
+  "description": "At the end of your turn, afflict each enemy for 10 damage for each rank it has."
  },
  "kineticarmor": {
-  "name": "Galvanic Armor"
+  "name": "Galvanic Armor",
+  "description": "+50 power. If owner did not attack last turn, attacks deal -50 damage to it."
  },
  "rockemsockem": {
-  "name": "Power Pummel"
+  "name": "Power Pummel",
+  "description": "Jawbreaker attacks up to two random enemies."
+ },
+ "mindreader": {
+  "description": "Gain a copy of a non-character spell from the enemy deck."
+ },
+ "break": {
+  "description": "Destroy an enemy gear or relic."
+ },
+ "portalblast": {
+  "description": "Blast an enemy for 70 damage."
+ },
+ "shortcircuit": {
+  "description": "Destroy a gear or relic."
+ },
+ "batattack": {
+  "description": "Your active ally drains 40 health from an enemy character."
+ },
+ "boo": {
+  "description": "Afflict a frontline enemy for 20 damage. Swap in a random sideline enemy."
+ },
+ "icestorm": {
+  "description": "Mute each enemy. Snare each enemy with 200 or less health. Subdue each enemy with 100 or less health."
+ },
+ "paralyzingink": {
+  "description": "Afflict each enemy for 60 damage. Snare them."
+ },
+ "rust": {
+  "description": "Turn an enemy gear to Rusted Junk."
+ },
+ "splishsplash": {
+  "description": "Swap in your ally with the most power. Swap in the least healthy enemy."
  }
 }
