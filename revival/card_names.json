@@ -1,0 +1,255 @@
+{
+ "training_sidelinedamage_1": {
+  "name": "Archer's Volley"
+ },
+ "training_randomsplitdamage_1": {
+  "name": "Portal Rupture"
+ },
+ "training_gear_2": {
+  "name": "Training Sword"
+ },
+ "training_permpower_1": {
+  "name": "Exer-size"
+ },
+ "training_temppower_1": {
+  "name": "Potion of Power"
+ },
+ "training_filtercards_1": {
+  "name": "Scry"
+ },
+ "training_reducepower_1": {
+  "name": "Intimidate"
+ },
+ "training_heal_2": {
+  "name": "Shaman's Salve"
+ },
+ "training_gaincrystal_1": {
+  "name": "Mining 101"
+ },
+ "training_damage_2": {
+  "name": "Stomp"
+ },
+ "training_destroygear_1": {
+  "name": "Smash"
+ },
+ "training_snare_1": {
+  "name": "Entangle"
+ },
+ "training_relic_2": {
+  "name": "Arkeyan Ice Chest"
+ },
+ "training_attack_1": {
+  "name": "Charge"
+ },
+ "training_maxhealth_1": {
+  "name": "Vaccinate"
+ },
+ "training_enemyswap_1": {
+  "name": "Bait"
+ },
+ "training_random_damage1": {
+  "name": "Sudden Swarm"
+ },
+ "training_drain_1": {
+  "name": "Snack Attack"
+ },
+ "training_gear_1": {
+  "name": "Rawhide Buckler"
+ },
+ "training_snare_damage_1": {
+  "name": "Stumble"
+ },
+ "training_damage_1": {
+  "name": "Wallop"
+ },
+ "training_damage_3": {
+  "name": "Jab"
+ },
+ "training_targetdamage_1": {
+  "name": "Snipe"
+ },
+ "training_drawcards_1": {
+  "name": "Hit the Books"
+ },
+ "training_AOEheal_1": {
+  "name": "Hearty Meal"
+ },
+ "flick": {
+  "name": "Anvilite",
+  "description": "Bonk an enemy for 10 damage."
+ },
+ "elementalrage": {
+  "name": "Eon's Might"
+ },
+ "training_mute_1": {
+  "name": "Shush"
+ },
+ "training_largeaoe_effect1": {
+  "name": "Eon's Judgement"
+ },
+ "training_heal_1": {
+  "name": "Restoring Ray"
+ },
+ "training_heal_swap1": {
+  "name": "Medivac"
+ },
+ "training_relic_1": {
+  "name": "Dusty Megaphone"
+ },
+ "pitfight": {
+  "name": "Showdown"
+ },
+ "portalreset": {
+  "name": "The Tempest"
+ },
+ "cauterizingpole": {
+  "name": "Noxious Firebrand"
+ },
+ "bonfirekindling": {
+  "name": "Melt Down"
+ },
+ "slaginate": {
+  "name": "Metalmorphosis"
+ },
+ "lostinthefire": {
+  "name": "Soul Scorch"
+ },
+ "windtunnel": {
+  "name": "Arkeyan Desk Fan"
+ },
+ "sonicboom_common_2": {
+  "name": "Egg Toss"
+ },
+ "wingtips": {
+  "name": "Beam Splitter"
+ },
+ "rainbowbubble": {
+  "name": "Chromatic Bauble"
+ },
+ "birdbrain": {
+  "name": "Twisted Crystals"
+ },
+ "teleportattack": {
+  "name": "Strafing Run"
+ },
+ "thunderstorm": {
+  "name": "Thunder and Lightning"
+ },
+ "duplicatordd2": {
+  "name": "Duplicator Mark II"
+ },
+ "lightningstorm": {
+  "name": "Lightning Strike"
+ },
+ "jurassicbark": {
+  "name": "Tree Party"
+ },
+ "enchanteddaggers": {
+  "name": "Nightshade Oil"
+ },
+ "fertilizer": {
+  "name": "Ten Gallon Hat"
+ },
+ "stealthelfepic": {
+  "name": "Cull the Weak"
+ },
+ "bramblewand": {
+  "name": "Thorncaster"
+ },
+ "aggressiveadaptation": {
+  "name": "Nature's Fury"
+ },
+ "tricksterstrap": {
+  "name": "Trickster's Trap"
+ },
+ "lingeringlure": {
+  "name": "Alluring Charm"
+ },
+ "cloakofshadow": {
+  "name": "Vanishing Cloak"
+ },
+ "trappedmaskermind": {
+  "name": "Masker Mind's Prison"
+ },
+ "monstermash": {
+  "name": "Slice of Life"
+ },
+ "bubblingcauldron": {
+  "name": "Cursed Choker"
+ },
+ "biggerisbetter": {
+  "name": "Titan's Hilt"
+ },
+ "vampiricvile": {
+  "name": "Vampiric Vial"
+ },
+ "timedelasers": {
+  "name": "Static Pulse"
+ },
+ "smashmouth": {
+  "name": "Concussion"
+ },
+ "laserbeamlighthouse": {
+  "name": "Dragon's Circlet"
+ },
+ "prismbreak_common_1": {
+  "name": "Imprism"
+ },
+ "boulderbash": {
+  "name": "Unstoppa-Boulder"
+ },
+ "cranialsmash": {
+  "name": "Hit and Run"
+ },
+ "mydadrocks": {
+  "name": "My Father's Hammer"
+ },
+ "bubblesnare": {
+  "name": "Mermasquid Buckler"
+ },
+ "swapinfreezeblade": {
+  "name": "Stink or Swim"
+ },
+ "herecomesthewalrus": {
+  "name": "Chill Bill's Cooler"
+ },
+ "krakensbeak": {
+  "name": "Kraken's Beak"
+ },
+ "dragonsfamiliar": {
+  "name": "Ampli-Flier"
+ },
+ "toomuchtodrink": {
+  "name": "Loco-Potion"
+ },
+ "explosiverunes": {
+  "name": "Arcane Prism"
+ },
+ "burninginsight": {
+  "name": "Sigil of the Dragon"
+ },
+ "abracaboom": {
+  "name": "Abra-Kaboom"
+ },
+ "dragondrop": {
+  "name": "Dragon Dive"
+ },
+ "burp": {
+  "name": "Buurrrp!"
+ },
+ "obswand": {
+  "name": "Ob's Wand"
+ },
+ "armsdealer": {
+  "name": "Merchant of Menace"
+ },
+ "krankitup": {
+  "name": "Krankcase's Cage"
+ },
+ "kineticarmor": {
+  "name": "Galvanic Armor"
+ },
+ "rockemsockem": {
+  "name": "Power Pummel"
+ }
+}

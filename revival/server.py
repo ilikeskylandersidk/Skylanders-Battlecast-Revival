@@ -114,10 +114,25 @@ def game_strings():
     real = {k: v for k, v in real.items() if k not in effects or not ("$" in v or v.startswith("WIP"))}
     merged = {**text, **labels, **effects, **real, **MENU_TEXT}
     add_card_text(merged, title)
+    add_card_names(merged)
     for quest, (_, _, name, task) in QUESTS.items():
         merged[f"quest_{quest}_title"], merged[f"quest_{quest}_desc"] = name, task
     merged.pop("", None)
     return merged
+
+
+def add_card_names(text):
+    """Final card names (and descriptions) from card_names.json, for cards whose names in the game
+    files are early placeholders such as "TRAINING DAMAGE 1"."""
+    path = HERE / "card_names.json"
+    if not path.exists():
+        return
+    for key, fix in json.loads(path.read_text(encoding="utf-8")).items():
+        card = GAME["cards"].get(key)
+        if card:
+            text[card["CardName"]] = fix["name"].upper()
+            if fix.get("description"):
+                text[card["CardDescription"]] = fix["description"]
 
 
 # Cards the website spells differently from the game.
