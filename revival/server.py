@@ -49,6 +49,8 @@ STARTER_CHARACTERS, STARTER_CARDS = starter_collection()
 
 # Daily quests, three at most (the game's limit): id -> (goal, coins, title, what to do).
 QUESTS = {
+    # Not offered on the first day (see first_day()): every video shows the first tutorial paying only
+    # its 50-coin mission bonus. From the second day on it is ours (150 coins is a guess).
     "story": (1, 150, "STORY TIME", "Win a story mission you have not beaten yet."),
     "spin": (1, 50, "SPIN TO WIN", "Spin the daily wheel."),
     "shop": (1, 50, "NEW CARDS", "Get a card or pack from the store."),
@@ -341,6 +343,17 @@ LEVEL_PRICE = {"common": 100, "rare": 150, "epic": 200, "ultimate": 400}
 # lower. ALL NUMBERS BELOW ARE GUESSES: the videos only showed that ultimate gives more than epic.
 RARITIES = ["common", "rare", "epic", "ultimate"]
 TICKET_METER = 100                  # points for one ticket (the game may show this as a percentage)
+# True: any scan counts, even the same printed card again or one whose serial the camera could not
+# read: a new card unlocks, one you own gains a level. False: each printed card (serial) counts once.
+ALLOW_REPEAT_SCANS = True
+# The game's CheckCardStatus enum (read from its code): OWNED 0, CLAIMED 1, AVAILABLE 2, OWNEDTENCOPIES 3.
+# card/register must answer AVAILABLE (2) for the game to run the new-card animation; any other
+# status shows "You have already added this card". Answering with the number 2 (and 1, 0) still gave
+# that message because the key was wrong (see scan_card), so SCAN_STATUS_AS_TEXT sends the enum's name ("AVAILABLE") instead, as the wheel
+# prize names are sent. Set it to False to go back to numbers.
+SCAN_REGISTERED_STATUS = 2
+SCAN_STATUS_AS_TEXT = True
+SCAN_STATUS_NAMES = {0: "OWNED", 1: "CLAIMED", 2: "AVAILABLE", 3: "OWNEDTENCOPIES"}
 SCAN_POINTS = {"epic": 10, "ultimate": 25}     # points for scanning a new physical card of that rarity
 COIN_PURCHASE_POINTS = 10           # per coin purchase; unused, since real-money purchases are blocked
 FIRST_NEXT_TICKET = "ultimate"      # the scan screen's meter was headed ULTIMATE in a video
@@ -475,30 +488,42 @@ def scan_card(state, action, body):
     known = (def_id in CHARACTERS and CHARACTERS[def_id].get("IsPlayable")) or \
             (def_id in CARDS and CARDS[def_id].get("IsCollectable"))
     scanned = state.setdefault("scanned", [])
-    if not known or serial in scanned:
+    seen = serial in scanned and not ALLOW_REPEAT_SCANS
+    if not known or seen:
         status = status_owned          # not a card we know, or this very card was scanned before
     elif owns(state, def_id) and state.get("levels", {}).get(def_id, 1) >= MAX_LEVEL:
         status = status_ten_copies
     else:
         status = status_available
     level = state.get("levels", {}).get(def_id, 1)
+    def shown(code):
+        return SCAN_STATUS_NAMES[code] if SCAN_STATUS_AS_TEXT else code
     if action == "check":
-        return {"status": status}
+        return {"status": shown(status)}
+    registered = False
     if status == status_available:
-        scanned.append(serial)
+        registered = True
+        if serial not in scanned:
+            scanned.append(serial)
         if owns(state, def_id):
             level_up(state, def_id)
         else:
             unlock(state, def_id)
         level = state.get("levels", {}).get(def_id, 1)
         add_ticket_points(state, SCAN_POINTS.get(rarity_of(def_id), 0))
-    return {"status": status, "cardDefId": def_id or "", "cardLevel": level}
+    if registered:
+        status = SCAN_REGISTERED_STATUS
+    # RegisterCardResponse reads its status from the JSON key "checkCardStatus" (found in the game's
+    # code); CheckCardResponse uses "status". Sending "status" here left it at OWNED every time.
+    return {"checkCardStatus": shown(status), "cardDefId": def_id or "", "cardLevel": level}
 
 
 def config(base):
     return {
         "version": "1", "force_upgrade": False, "use_remote_assets": False,
-        "device_quality": "high", "definition_version": 1,
+        # The scan screen compares this with "hq" (read from the game's code): anything else counts as
+        # a low-end phone, which hides the Quick Mode switch and skips the new-Skylander tunnel animation.
+        "device_quality": "hq", "definition_version": 1,
         "paths": {k: f"{base}/api/{k}" for k in PATH_KEYS},
         "settings": {
             "motd_content": "Welcome to Battlecast!", "offline_names": "", "post_match_reset_mode": 0,
@@ -555,6 +580,28 @@ def story_deck(state, wanted):
     return deck
 
 
+# Mission ids of the tutorial battles (basic and advanced training). They give their mission bonus
+# but never count for the daily "win a story mission" quest.
+TUTORIAL_MISSIONS = {m["id"] for k, m in GAME["missions"].items() if m and k.startswith("tutorial_mission")}
+
+
+def first_day(state):
+    """True on the day the save was made (the first playthrough). A save from before this field takes
+    the day it is first looked at."""
+    return state.setdefault("first_day", date.today().isoformat()) == date.today().isoformat()
+
+
+def basic_training_done(state):
+    """Both basic training battles (tutorial missions 1 and 2) have been won."""
+    ids = [m["id"] for k, m in GAME["missions"].items() if m and k in ("tutorial_mission_1", "tutorial_mission_2")]
+    return bool(ids) and all(state["missions"].get(i, 0) >= 1 for i in ids)
+
+
+def day_quests(state):
+    """The daily quests on offer today: all of QUESTS, except the story quest on the first day."""
+    return {q: v for q, v in QUESTS.items() if not (q == "story" and first_day(state))}
+
+
 def star_coins(mission_id, before, after):
     """Coins for the star levels newly reached in a mission (the game shows them ticked off).
     Each mission lists its coin reward for 1, 2 and 3 stars."""
@@ -568,6 +615,23 @@ def star_coins(mission_id, before, after):
     return total
 
 
+def autofill_deck(state, wanted):
+    """The deck-builder's AUTO FILL. Only one case is known: with just the 30 starter cards (all
+    element-less) it listed them all, one copy each, by energy cost and then name. Beyond that the real
+    rule is unknown; the guess keeps the story decks' mix (NEUTRAL_SHARE element-less cards, the rest
+    cards of the team's elements), one copy each, always in the same order, topped up from the other lists."""
+    elements = {str(CHARACTERS.get(who, {}).get("element", "")).upper() for who in wanted}
+    owned = [i for i, c in CARDS.items() if c.get("IsCollectable") and card_copies(state, i) > 0]
+    def ordered(ids):
+        return sorted(ids, key=lambda i: (CARDS[i].get("GemCost", 0), STRINGS.get(CARDS[i].get("CardName", ""), "")))
+    neutral = ordered(i for i in owned if CARDS[i].get("Element") == "NONE")
+    matching = ordered(i for i in owned if CARDS[i].get("Element") in elements)
+    other = ordered(i for i in owned if CARDS[i].get("Element") not in elements | {"NONE"})
+    deck = matching[:DECK_SIZE - NEUTRAL_SHARE] + neutral[:NEUTRAL_SHARE]
+    deck += (matching[DECK_SIZE - NEUTRAL_SHARE:] + neutral[NEUTRAL_SHARE:] + other)[:DECK_SIZE - len(deck)]
+    return ordered(deck)
+
+
 def mission_deck(state, body):
     wanted = body.get("characters") or []
     deck_id = body.get("deckId")
@@ -579,7 +643,7 @@ def mission_deck(state, body):
         if deck:
             card_ids = [c["CardDefId"] for c in deck["DeckCards"]]
         else:
-            card_ids = story_deck(state, wanted)
+            card_ids = autofill_deck(state, wanted) if body.get("autofill") else story_deck(state, wanted)
     return {
         "cards": [xp_info(i, 1, state) for i in card_ids],
         "characters": [xp_info(i, 1, state) for i in wanted],
@@ -818,7 +882,16 @@ def claim_free_pack(state):
     state["free_pack_at"] = time.time()
     details = open_pack(state, FREE_PACK_CARDS, False)
     reward_id = str(uuid.uuid4())
-    return {"currentRewardId": reward_id, "unopenedRewards": {reward_id: reward(details)}}
+    # The game's code has CallReceiveFreePackCards, then OnFreePackLockerFinished: the cards probably reach
+    # the screen through the locker, and the reply probably carries the next free-pack status (the first
+    # guess, a purchase-like reply alone, showed nothing and left the button on "UNAVAILABLE").
+    # Both are guesses; the locker notice is the same one the Advanced Training pack uses.
+    state.setdefault("locker", {})[reward_id] = reward(details)
+    return {**free_pack_status(state), "currentRewardId": reward_id,
+            "unopenedRewards": {reward_id: reward(details)},
+            # The store's own 3-card row did not appear with the wrapped entries ({"card": ...}) of the
+            # first try, so the cards are now plain card instances, the layout playerdata uses (a guess).
+            "cards": [e["card"] for e in details["cards"]]}
 
 
 def buy_featured(state, card):
@@ -843,6 +916,8 @@ def quests_today(state):
 def advance_quest(state, quest):
     """Count one step; on reaching the goal pay the coins and leave a reward notice."""
     done = quests_today(state)
+    if quest not in day_quests(state):
+        return
     goal, coins = QUESTS[quest][:2]
     if done.get(quest, 0) >= goal:
         return
@@ -860,10 +935,28 @@ def advance_quest(state, quest):
         }
 
 
+def advanced_training_quest(state):
+    """The first-day quest "Complete Advanced Training" (0 / 1, a card back as its reward), shown first
+    in the list until the last tutorial battle gives the pack. The "PACK" reward word is a guess."""
+    done = 1 if state.get("advanced_pack") else 0
+    return {
+        "questProgression": {
+            "id": "advanced_training", "questType": "advanced_training", "targetValue": 1,
+            "targetProgress": done, "finished": bool(done),
+            "valid": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(midnight())), "gemCost": 0,
+        },
+        "questUIDetails": {
+            "titleLocsKey": "quest_advanced_training_title", "descLocsKey": "quest_advanced_training_desc",
+            "rewardParams": ["PACK", str(ADVANCED_PACK_CARDS)], "locsParams": [],
+        },
+    }
+
+
 def quest_list(state):
     done = quests_today(state)
     valid = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(midnight()))
-    return [{
+    first = [advanced_training_quest(state)] if basic_training_done(state) else []
+    return first + [{
         "questProgression": {
             "id": f"{quest}-{date.today().isoformat()}", "questType": quest,
             "targetValue": goal, "targetProgress": done.get(quest, 0),
@@ -873,7 +966,7 @@ def quest_list(state):
             "titleLocsKey": f"quest_{quest}_title", "descLocsKey": f"quest_{quest}_desc",
             "rewardParams": ["GOLD", str(coins)], "locsParams": [],
         },
-    } for quest, (goal, coins, _, _) in QUESTS.items()]
+    } for quest, (goal, coins, _, _) in day_quests(state).items()]
 
 
 def redeem_ticket(state, rest, body):
@@ -968,7 +1061,7 @@ def route(method, key, rest, body, state):
         if method == "GET":
             return {"decks": list(state["decks"].values())}
         if rest == "autofill":
-            return mission_deck(state, {"characters": body.get("characterIds")})
+            return mission_deck(state, {"characters": body.get("characterIds"), "autofill": True})
         deck_id = rest.partition("/")[2] or str(uuid.uuid4())
         if method == "DELETE":
             state["decks"].pop(deck_id, None)
@@ -982,7 +1075,8 @@ def route(method, key, rest, body, state):
             if mission:
                 before = state["missions"].get(mission, 0)
                 if body.get("progress", 0) > before:
-                    advance_quest(state, "story")
+                    if mission not in TUTORIAL_MISSIONS:
+                        advance_quest(state, "story")
                     bonus = star_coins(mission, before, body["progress"])
                     state["coins"] += bonus
                     if bonus:
