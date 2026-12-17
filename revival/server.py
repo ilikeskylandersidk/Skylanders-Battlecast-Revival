@@ -58,11 +58,15 @@ QUESTS = {
 # Menu labels missing from the game's partial English file.
 MENU_TEXT = {
     "mainmenu_play": "PLAY", "mainmenu_play_mode_text": "PLAY", "mainmenu_story": "STORY",
-    "mainmenu_vs": "VERSUS", "mainmenu_scan": "SCAN OFF", "mainmenu_store": "SHOP",
+    "mainmenu_vs": "VS", "mainmenu_scan": "SCAN OFF", "mainmenu_store": "SHOP",
     "mainmenu_collection": "COLLECTION", "mainmenu_quest": "QUESTS",
     "mainmenu_tutorial": "TUTORIAL", "mainmenu_daily_spin": "DAILY SPIN",
+    # Advanced Training mission 5, from a video. Here, not in ui_text.json: the game files hold a placeholder.
+    "tutorial_mission_5_new": "RANKING",
+    "tutorial_mission_5_desc_new": "Your characters can attack, gain XP, and grow in power. I'll show you how!",
     "spin_available": "SPIN AVAILABLE",     # main menu wheel button, as in a gameplay video
-    **{f"tutorial_mission_{n}{suffix}": f"TUTORIAL {n}" for n in (1, 2, 3, 4) for suffix in ("", "_new")},
+    **{f"tutorial_mission_{n}{suffix}": f"TUTORIAL {n}" for n in (1, 2, 3, 4) for suffix in ("", "_new")
+       if not (n in (3, 4) and suffix)},    # 3 and 4 are named in ui_text.json (GEAR, RELICS)
 }
 
 
@@ -452,7 +456,7 @@ def config(base):
         "device_quality": "high", "definition_version": 1,
         "paths": {k: f"{base}/api/{k}" for k in PATH_KEYS},
         "settings": {
-            "motd_content": "", "offline_names": "", "post_match_reset_mode": 0,
+            "motd_content": "Welcome to Battlecast!", "offline_names": "", "post_match_reset_mode": 0,
             "post_match_data_timeout": 5,
             "activesets": "[%s]" % ",".join(map(str, sorted({c.get("SetId", 0) for c in CARDS.values()}))),
         },
@@ -729,6 +733,29 @@ def redeem_ticket(state, rest, body):
     return xp_info(def_id, 1, state)
 
 
+# Finishing all three Advanced Training missions (GEAR, RELICS, RANKING) gives a card pack, once
+# (a video showed the "Complete Advanced Training" quest card and a pack that drops 8 cards).
+ADVANCED_TRAINING = ["3abb042e-bd28-4756-ac80-68f1927305c5", "b19a1f04-c4fe-4297-a593-f99b88651072",
+                     "26975df4-baad-46c5-9bd3-1c53f077e71f"]
+ADVANCED_PACK_CARDS = 8     # from the video; which cards it holds is a guess (random, like store packs)
+
+
+def advanced_training_pack(state):
+    """Give the one-time pack once every Advanced Training mission has a star. Unverified in game:
+    the quest card's layout is a guess, shown like the store's packs (one card at a time)."""
+    if state.get("advanced_pack") or any(state["missions"].get(m, 0) < 1 for m in ADVANCED_TRAINING):
+        return
+    state["advanced_pack"] = True
+    cards = random.sample(shop_cards(), ADVANCED_PACK_CARDS)
+    extra = state.setdefault("extra", {})
+    for card in cards:
+        if card_copies(state, card) == 0:
+            mark_new(state, card)
+        extra[card] = extra.get(card, 0) + 1
+    state.setdefault("locker", {})[str(uuid.uuid4())] = reward(
+        {"cards": [{"card": card_instance(c)} for c in cards]})
+
+
 def route(method, key, rest, body, state):
     """Return the reply for one request, or None when it is not handled yet."""
     if key == "playercards" and rest in ("card/check", "card/register"):
@@ -784,8 +811,17 @@ def route(method, key, rest, body, state):
                 before = state["missions"].get(mission, 0)
                 if body.get("progress", 0) > before:
                     advance_quest(state, "story")
-                    state["coins"] += star_coins(mission, before, body["progress"])
+                    bonus = star_coins(mission, before, body["progress"])
+                    state["coins"] += bonus
+                    if bonus:
+                        # The real game shows a REWARD card "+10 MISSION BONUS" after the win. This
+                        # reuses the quest reward notice with that reason; unverified in game.
+                        state.setdefault("locker", {})[str(uuid.uuid4())] = {
+                            "type": "REWARD", "createTime": int(time.time()),
+                            "details": {"gold": [{"goldAmount": bonus, "reason": "MISSION BONUS"}]},
+                        }
                 state["missions"][mission] = max(body.get("progress", 0), state["missions"].get(mission, 0))
+                advanced_training_pack(state)
         return mission_list(state)
     if key == "commerce" and rest.startswith(("cardlevel/", "characterlevel/")):
         # Pay coins to raise a card or Skylander one level (up to 10). The game then asks for the
