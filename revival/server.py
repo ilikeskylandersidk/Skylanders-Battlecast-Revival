@@ -288,6 +288,7 @@ def write_save(state):
 
 
 MAX_LEVEL = 10
+DECK_SIZE = 30
 LEVEL_PRICE = {"common": 50, "rare": 100, "epic": 200, "ultimate": 400}   # coins, times the level
 
 
@@ -392,6 +393,27 @@ def mission_list(state):
     return [{"missionId": m, "progress": p} for m, p in state["missions"].items()]
 
 
+def story_deck(state, wanted):
+    """The deck for a battle where the player has only picked Skylanders: 30 cards at random from
+    the cards they own (up to three copies of each), shuffled because the game draws in the order
+    it is given. Only element-less cards, as in two gameplay videos where every card drawn through
+    whole battles was one (the real rule is not known). If they own fewer than 30 of those, their
+    other cards fill the rest, then the three Skylanders' starter decks."""
+    owned = [i for i, c in CARDS.items() if c.get("IsCollectable") and card_copies(state, i) > 0]
+    def pool(ids):
+        cards = [i for i in ids for _ in range(min(card_copies(state, i), 3))]
+        random.shuffle(cards)
+        return cards
+    deck = pool(i for i in owned if CARDS[i].get("Element") == "NONE")[:DECK_SIZE]
+    deck += pool(i for i in owned if CARDS[i].get("Element") != "NONE")[:DECK_SIZE - len(deck)]
+    if len(deck) < DECK_SIZE:
+        starters = [c["CardDefId"] for who in wanted for d in DECKS.values()
+                    if d.get("CharacterID") == who for c in d["DeckCards"]]
+        random.shuffle(starters)
+        deck += starters[:DECK_SIZE - len(deck)]
+    return deck
+
+
 def mission_deck(state, body):
     wanted = body.get("characters") or []
     deck_id = body.get("deckId")
@@ -399,18 +421,11 @@ def mission_deck(state, body):
     if custom:
         card_ids = custom.get("cards", [])
     else:
-        # Each Skylander has its own 10 card starter deck. A battle with three Skylanders gets all
-        # three decks together (picking only the first one gave a hand of a single element).
         deck = DECKS.get(deck_id)
         if deck:
-            decks = [deck]
+            card_ids = [c["CardDefId"] for c in deck["DeckCards"]]
         else:
-            decks = [d for who in wanted for d in DECKS.values() if d.get("CharacterID") == who]
-        decks = decks or [next(iter(DECKS.values()))]
-        card_ids = [c["CardDefId"] for d in decks for c in d["DeckCards"]]
-        if not deck:
-            # The game draws in the order it is given, so mix the three decks together.
-            random.shuffle(card_ids)
+            card_ids = story_deck(state, wanted)
     return {
         "cards": [xp_info(i, 1, state) for i in card_ids],
         "characters": [xp_info(i, 1, state) for i in wanted],
@@ -763,6 +778,13 @@ class Handler(BaseHTTPRequestHandler):
                 print("Bad request body:", error)
             if reply is not None and self.command != "GET":
                 write_save(state)
+
+        if path.startswith(("api/missions", "api/singleplayer", "api/playerdecks")):
+            # Temporary: find out how the game says which mission it is starting.
+            heads = {k: ("(hidden)" if k.lower() in ("authorization", "cookie") else v)
+                     for k, v in self.headers.items()}
+            with (HERE / "headers.log").open("a", encoding="utf-8") as log:
+                log.write(f"{time.strftime('%F %T')} {self.command} {self.path} {heads} {raw[:300]}\n")
 
         handled = reply is not None
         with LOG.open("a", encoding="utf-8") as log:

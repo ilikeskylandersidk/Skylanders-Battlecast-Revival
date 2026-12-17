@@ -360,5 +360,7 @@
   "a1_cf_m1_briefing": "Welcome to Fire Island, Skylanders! On their own Chompies might not look tough, but they're nasty if you let them gang up on you.",
   "a1_cf_m2_name": "FIRE IT UP",
   "a1_cf_power_param_3": "Water Skylanders get +10 attack.",
-  "a1_cf_health_param_4": "Fire Skylanders get +30 max health."
+  "a1_cf_health_param_4": "Fire Skylanders get +30 max health.",
+  "a1_cf_m2_briefing": "Don't let that active volcano distract you\u2014these spell punks lose their bad attitudes quick once you break their toys.",
+  "a1_cf_m2_param_1": "At the end of each turn, blast that player's allies for 10 damage."
 }
