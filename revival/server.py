@@ -289,6 +289,7 @@ def write_save(state):
 
 MAX_LEVEL = 10
 DECK_SIZE = 30
+NEUTRAL_SHARE = 10      # of those, how many are element-less cards (a guess)
 LEVEL_PRICE = {"common": 50, "rare": 100, "epic": 200, "ultimate": 400}   # coins, times the level
 
 
@@ -396,22 +397,44 @@ def mission_list(state):
 def story_deck(state, wanted):
     """The deck for a battle where the player has only picked Skylanders: 30 cards at random from
     the cards they own (up to three copies of each), shuffled because the game draws in the order
-    it is given. Only element-less cards, as in two gameplay videos where every card drawn through
-    whole battles was one (the real rule is not known). If they own fewer than 30 of those, their
-    other cards fill the rest, then the three Skylanders' starter decks."""
+    it is given. Only element-less cards and cards of the three Skylanders' own elements, as in
+    gameplay videos: a team of Undead, Air and Earth Skylanders drew only element-less cards
+    (their owner probably had no cards of those elements), while a team of Life, Undead and
+    Earth Skylanders drew cards of those elements. The real rule is not known. If fewer than 30
+    cards qualify, their other cards fill the rest, then the Skylanders' starter decks."""
+    elements = {"NONE"} | {str(CHARACTERS.get(who, {}).get("element", "")).upper() for who in wanted}
     owned = [i for i, c in CARDS.items() if c.get("IsCollectable") and card_copies(state, i) > 0]
     def pool(ids):
         cards = [i for i in ids for _ in range(min(card_copies(state, i), 3))]
         random.shuffle(cards)
         return cards
-    deck = pool(i for i in owned if CARDS[i].get("Element") == "NONE")[:DECK_SIZE]
-    deck += pool(i for i in owned if CARDS[i].get("Element") != "NONE")[:DECK_SIZE - len(deck)]
+    # About a third of the deck is element-less ("less frequent" in the videos); this share is a guess.
+    neutral = pool(i for i in owned if CARDS[i].get("Element") == "NONE")
+    matching = pool(i for i in owned if CARDS[i].get("Element") in elements - {"NONE"})
+    other = pool(i for i in owned if CARDS[i].get("Element") not in elements)
+    deck = matching[:DECK_SIZE - NEUTRAL_SHARE] + neutral[:NEUTRAL_SHARE]
+    deck += (matching[DECK_SIZE - NEUTRAL_SHARE:] + neutral[NEUTRAL_SHARE:])[:DECK_SIZE - len(deck)]
+    deck += other[:DECK_SIZE - len(deck)]
+    random.shuffle(deck)
     if len(deck) < DECK_SIZE:
         starters = [c["CardDefId"] for who in wanted for d in DECKS.values()
                     if d.get("CharacterID") == who for c in d["DeckCards"]]
         random.shuffle(starters)
         deck += starters[:DECK_SIZE - len(deck)]
     return deck
+
+
+def star_coins(mission_id, before, after):
+    """Coins for the star levels newly reached in a mission (the game shows them ticked off).
+    Each mission lists its coin reward for 1, 2 and 3 stars."""
+    mission = next((m for m in GAME["missions"].values() if m and m.get("id") == mission_id), None)
+    total = 0
+    for star in range(before, min(after, 3)):
+        try:
+            total += int(mission["rewards"][star]["rewardValues"][0].get("coins", 0))
+        except (TypeError, KeyError, IndexError, ValueError):
+            pass
+    return total
 
 
 def mission_deck(state, body):
@@ -651,8 +674,10 @@ def route(method, key, rest, body, state):
         if method == "POST":
             mission = body.get("missionId")
             if mission:
-                if body.get("progress", 0) > state["missions"].get(mission, 0):
+                before = state["missions"].get(mission, 0)
+                if body.get("progress", 0) > before:
                     advance_quest(state, "story")
+                    state["coins"] += star_coins(mission, before, body["progress"])
                 state["missions"][mission] = max(body.get("progress", 0), state["missions"].get(mission, 0))
         return mission_list(state)
     if key == "commerce" and rest.startswith(("cardlevel/", "characterlevel/")):
@@ -701,6 +726,14 @@ def route(method, key, rest, body, state):
         # The game crashes if these lists are missing.
         return {"friends": [], "invites": [], "presence": []}
     if key == "stats":
+        if rest.startswith("status"):
+            # After a battle the game asks this every few seconds until the match record counts as
+            # processed, and sits on the victory screen until then. The reply's field names are
+            # not known (the game's code only shows it reads a "status" response), so give the
+            # likely ones; fields the game does not read are ignored.
+            return {"id": "local", "matchid": "local", "matchId": "local", "status": "Complete",
+                    "state": "Complete", "complete": True, "completed": True, "isDone": True,
+                    "done": True}
         return {"id": "local"}
     return None
 
