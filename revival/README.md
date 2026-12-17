@@ -108,6 +108,25 @@ scan `SCAN_POINTS` (epic 10, ultimate 25; only that ultimate gives more was seen
 tickets are earned in (common, rare, epic, ultimate in turn, starting with ultimate), and that no
 reward notice is sent (the game's notice layout is unknown). Their constants are near the top of `server.py`.
 
+Getting a Vuforia key
+
+Vuforia is the augmented-reality library the game uses to recognise the card pictures. You need a
+free licence key of your own:
+
+1. Make a free account on the Vuforia developer portal (search for "Vuforia Developer Portal").
+2. In the portal open **Develop → License Manager** and choose **Get Development Key**. Give it any
+   name and accept the terms. It costs nothing.
+3. Open the key you made and copy its **License Key**: one very long line of letters and digits
+   that starts with `A`. Paste it, on one line and with nothing else, into `revival\vuforia_key.txt`.
+   `set_vuforia_key.py` refuses anything shorter than 300 characters or not starting with `A`, so
+   a half-copied key is caught before the game starts.
+4. Do not post the key or commit it. `.gitignore` lists `revival/vuforia_key.txt` and the key only goes into a
+   file on your PC and BlueStacks.
+
+The portal's menus change from time to time, so the names above may differ a little. Whether every
+newly issued development key works with the (old) Vuforia version inside the game has not been
+tested here.
+
 Scanning without a key: while the game is running, open http://127.0.0.1:8080/scan in a browser on
 this PC. It reads the card's printed name from the webcam with the text reader built into Windows
 (`scan.html`, `scan.py`, `ocr.ps1`) and registers it like a new printed card (each press counts as another copy, so it raises the level). Restart the game to see it.
