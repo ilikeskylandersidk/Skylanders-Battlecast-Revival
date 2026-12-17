@@ -64,9 +64,9 @@ MENU_TEXT = {
     # Advanced Training mission 5, from a video. Here, not in ui_text.json: the game files hold a placeholder.
     "tutorial_mission_5_new": "RANKING",
     "tutorial_mission_5_desc_new": "Your characters can attack, gain XP, and grow in power. I'll show you how!",
-    "spin_available": "SPIN AVAILABLE",     # main menu wheel button, as in a gameplay video
+    "spin_available": "FREE SPIN AVAILABLE",     # main menu wheel button, as in a gameplay video
     **{f"tutorial_mission_{n}{suffix}": f"TUTORIAL {n}" for n in (1, 2, 3, 4) for suffix in ("", "_new")
-       if not (n in (3, 4) and suffix)},    # 3 and 4 are named in ui_text.json (GEAR, RELICS)
+       if not (suffix and n in (1, 2, 3, 4))},    # named in ui_text.json (CARDS & ATTACKING, SWAPPING, GEAR, RELICS)
 }
 
 
@@ -128,6 +128,8 @@ def game_strings():
     add_card_names(merged)
     for quest, (_, _, name, task) in QUESTS.items():
         merged[f"quest_{quest}_title"], merged[f"quest_{quest}_desc"] = name, task
+    merged["quest_advanced_training_title"] = "ADVANCED TRAINING"
+    merged["quest_advanced_training_desc"] = "Complete Advanced Training"
     merged.pop("", None)
     return merged
 
@@ -257,6 +259,32 @@ def add_card_text(text, title):
 
 
 STRINGS = game_strings()
+
+# What a new player owns after the tutorial, from a gameplay video: the collection counter read
+# 33 / 300, which was these 30 element-less cards (one copy each, a full 30-card deck) and three
+# Skylanders. Set REAL_START to False to give the old, larger set that the forced tutorial decks use.
+REAL_START = True
+REAL_STARTER_CARDS = [
+    "INTIMIDATE", "VACCINATE", "BAIT", "ENTANGLE", "HEARTY MEAL", "JAB", "RAWHIDE BUCKLER", "SMASH",
+    "SUDDEN SWARM", "TRAINING SWORD", "ARKEYAN ICE CHEST", "MEDIVAC", "PORTAL RUPTURE", "SCRY", "SHUSH",
+    "EXER-SIZE", "HIT THE BOOKS", "MINING 101", "SHAMAN'S SALVE", "STUMBLE", "ARCHER'S VOLLEY", "CHARGE",
+    "POTION OF POWER", "WALLOP", "DUSTY MEGAPHONE", "SNACK ATTACK", "SNIPE", "RESTORING RAY", "STOMP",
+    "EON'S JUDGEMENT"]
+# Two videos gave Trigger Happy and Spitfire plus a different third (Jet-Vac, Pop Fizz), so the third is
+# drawn at random for each new save (any other playable Skylander; why it differs is unknown) and kept in
+# the save as "starter_third". A save made before this has no such field and keeps Jet-Vac.
+REAL_STARTER_CHARACTERS = ["TRIGGER HAPPY", "SPIT FIRE"]
+DEFAULT_THIRD = "JET-VAC"
+if REAL_START:
+    _cards = {STRINGS.get(c.get("CardName", "")): i for i, c in CARDS.items()
+              if c.get("IsCollectable") and c.get("Element") == "NONE"}
+    _chars = {STRINGS.get(c.get("characterlockey", ""), "").upper(): i for i, c in CHARACTERS.items() if c.get("IsPlayable")}
+    STARTER_CARDS = {_cards[n] for n in REAL_STARTER_CARDS}
+    STARTER_CHARACTERS = {_chars[n] for n in REAL_STARTER_CHARACTERS}
+    OLD_THIRD = _chars[DEFAULT_THIRD]
+    THIRD_CHOICES = sorted(set(_chars.values()) - STARTER_CHARACTERS)
+else:
+    OLD_THIRD, THIRD_CHOICES = None, []
 if set_vuforia_key.enabled():
     STRINGS["mainmenu_scan"] = STRINGS["mainmenu_scanner_text"] = "CARDS TO LIFE"    # both say it is off
 
@@ -280,7 +308,16 @@ def retry_file(action):
 
 
 def load_save():
-    state = {"name": "Portal Master", "coins": 1000, "decks": {}, "missions": {}, "tutorials": {}}
+    # A new player starts with no coins (a video showed 590 after the first missions: 50 + 10 + 10 + 500
+    # from their rewards, and a little more) and with their starter cards flagged "New!".
+    state = {"name": "Portal Master", "coins": 0, "decks": {}, "missions": {}, "tutorials": {}}
+    if not SAVE.exists():
+        if REAL_START:
+            state["starter_third"] = random.choice(THIRD_CHOICES)
+            state["new"] = {i: int(time.time())
+                            for i in STARTER_CARDS | STARTER_CHARACTERS | {state["starter_third"]}}
+        else:
+            state["new"] = {}
     if SAVE.exists():
         state.update(json.loads(retry_file(lambda: SAVE.read_text(encoding="utf-8"))))
     return state
@@ -307,7 +344,7 @@ TICKET_METER = 100                  # points for one ticket (the game may show t
 SCAN_POINTS = {"epic": 10, "ultimate": 25}     # points for scanning a new physical card of that rarity
 COIN_PURCHASE_POINTS = 10           # per coin purchase; unused, since real-money purchases are blocked
 FIRST_NEXT_TICKET = "ultimate"      # the scan screen's meter was headed ULTIMATE in a video
-NEW_EXPIRY_SECONDS = 1800           # see mark_new()
+NEW_EXPIRY_SECONDS = 3 * 3600       # see mark_new()
 
 
 def rarity_of(def_id):
@@ -375,9 +412,16 @@ def xp_info(def_id, count=1, state=None):
     }
 
 
+def skylanders_level(state):
+    """The "SKYLANDERS LEVEL" badge on the realm and mission screens. A guess: the sum of the levels of
+    the Skylanders you own (the videos showed 3 with three level-1 Skylanders, later 8). It is sent as
+    "characterScore", the only player-data field that fits; whether the game shows that field is unverified."""
+    return sum(state.get("levels", {}).get(c["defId"], 1) for c in owned_characters(state))
+
+
 def card_copies(state, def_id):
-    """Three of each starter card, plus a copy for every unlock or store purchase."""
-    base = 3 if def_id in STARTER_CARDS else 0
+    """One (before REAL_START: three) of each starter card, plus a copy for every unlock or store purchase."""
+    base = (1 if REAL_START else 3) if def_id in STARTER_CARDS else 0
     return base + state.get("extra", {}).get(def_id, 0)
 
 
@@ -387,7 +431,8 @@ def owned_cards(state):
 
 
 def owns_character(state, def_id):
-    return def_id in STARTER_CHARACTERS or def_id in state.get("unlocked", [])
+    third = state.get("starter_third", OLD_THIRD)
+    return def_id in STARTER_CHARACTERS or def_id == third or def_id in state.get("unlocked", [])
 
 
 def owned_characters(state):
@@ -552,13 +597,28 @@ def save_deck(state, deck_id, body):
     return {"id": deck_id}
 
 
-WHEEL_PRIZES = [25, 50, 10, 100, 25, 75, 10, 50, 25, 200]   # coins; the wheel has 10 slots
+# The daily wheel's 10 slots, clockwise from the 50-coin slot, as seen in a full-wheel screenshot:
+# coins 50, blue pack, four grey cards, the blue pack with the Battlecast logo, blue pack, a grey card with a
+# small gold "10" badge, coins 20. Grey slots give ONE card each (confirmed in a video); the three blue slots
+# are packs (so a pack holds BOOSTER_CARDS random cards here; the plain blue ones may hold fewer). Which card or
+# pack each one gives, and the badge's meaning (the "10" is a card's level crest, so perhaps a level 10 card;
+# here a guessed "rare" card), are not known. An earlier video gave a different order; this one shows every slot.
+# The prize type names are the game's own.
+WHEEL_SLOTS = [("COIN", 50), ("PACK", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0),
+               ("CARD_COMMON", 0), ("PACK", 0), ("PACK", 0), ("CARD_RARE", 0), ("COIN", 20)]
+WHEEL_PRIZES = [25, 50, 10, 100, 25, 75, 10, 50, 25, 200]   # the super wheel (not seen yet): coins only
 
 
 def midnight():
     """Tonight's midnight as seconds since 1970."""
     today = date.today() + timedelta(days=1)
     return int(time.mktime(today.timetuple()))
+
+
+# The free pack and the daily wheel come back COOLDOWN_SECONDS after you take them. Videos showed both
+# timers at the same 11h 30min (the pack after claiming it, the wheel with its spin still waiting), so
+# the 12 hours are a guess from that; the featured cards, quests and the wheel's day streak stay on local days.
+COOLDOWN_SECONDS = 12 * 3600
 
 
 def wheel_today(state):
@@ -568,23 +628,27 @@ def wheel_today(state):
     if wheel.get("date") != today.isoformat():
         in_a_row = wheel.get("date") == (today - timedelta(days=1)).isoformat() and wheel.get("spins")
         day = (wheel.get("day", 0) + 1) % 5 if in_a_row else 0
-        wheel = state["wheel"] = {"date": today.isoformat(), "day": day, "spins": 0}
+        wheel = state["wheel"] = {"date": today.isoformat(), "day": day, "spins": 0, "next": wheel.get("next", 0)}
     return wheel
 
 
 def wheel_status(state):
     wheel = wheel_today(state)
-    used = wheel["spins"] > 0       # one free spin a day, then nothing until midnight
+    used = time.time() < wheel.get("next", 0)       # one free spin, then nothing for COOLDOWN_SECONDS
+    later = int(wheel.get("next", 0)) if used else int(time.time()) + COOLDOWN_SECONDS
     return {
         "canSpinWheel": not used, "freeSpinTaken": used,
         "hasSuperSpin": wheel["day"] == 4 and not used,
         "consecutiveSpin": wheel["day"] + used, "nextSpinPrice": 0,
-        "nextSpinAvailable": midnight(), "alertTime": midnight(),
+        "nextSpinAvailable": later, "alertTime": later,
     }
 
 
 def wheel_prizes(name):
-    return [v * 5 for v in WHEEL_PRIZES] if name == "superwheel" else WHEEL_PRIZES
+    """The slots shown on the wheel: (prize type, coins) pairs."""
+    if name == "superwheel":
+        return [("COIN", v * 5) for v in WHEEL_PRIZES]
+    return WHEEL_SLOTS
 
 
 def reward(details):
@@ -592,28 +656,100 @@ def reward(details):
     return {"type": "REWARD", "createTime": int(time.time()), "details": details}
 
 
+def grant_cards(state, cards):
+    """Add one copy of each card, flagging those that are new. A card you already own also gains a
+    level (a video showed a pack card with a LEVEL UP banner and level 10, like a duplicate scan; that it
+    is one level per duplicate is a guess)."""
+    extra = state.setdefault("extra", {})
+    for card in cards:
+        if card_copies(state, card) == 0:
+            mark_new(state, card)
+        else:
+            level_up(state, card)
+        extra[card] = extra.get(card, 0) + 1
+
+
+# A pack can hold a Skylander card too (a video's Advanced Training pack of 8 had one, Rip Tide).
+# A new Skylander is unlocked at level 1; one you own gains a level, like a duplicate scan. One sample
+# only: the chance per card is a guess.
+SKYLANDER_CHANCE = 0.12
+
+
+def open_pack(state, count, skylanders=True, one_new_skylander=False):
+    """Draw `count` different cards (some may be Skylanders), give them to the player and return the
+    reward details to show. Skylanders are shown as "character" entries (the layout is unverified).
+    one_new_skylander: the last card is a Skylander the player does not own yet (the Advanced Training pack)."""
+    pool = shop_cards()
+    heroes = [i for i, c in CHARACTERS.items() if c.get("IsPlayable")]
+    entries, cards = [], []
+    if one_new_skylander:
+        skylanders, count = False, count - 1
+    for _ in range(count):
+        if skylanders and random.random() < SKYLANDER_CHANCE:
+            hero = random.choice(heroes)
+            if owns_character(state, hero):
+                if state.get("levels", {}).get(hero, 1) < MAX_LEVEL:
+                    level_up(state, hero)
+            else:
+                unlock(state, hero)
+            entries.append({"character": card_instance(hero)})
+        else:
+            card = random.choice([c for c in pool if c not in cards])
+            cards.append(card)
+            entries.append({"card": card_instance(card)})
+    if one_new_skylander:
+        hero = random.choice([i for i in heroes if not owns_character(state, i)] or heroes)
+        if owns_character(state, hero):
+            level_up(state, hero)
+        else:
+            unlock(state, hero)
+        entries.append({"character": card_instance(hero)})
+    grant_cards(state, cards)
+    for entry in entries:
+        if "card" in entry:
+            entry["card"] = card_instance(entry["card"]["defId"], state)
+    return {"cards": entries}
+
+
 def spin(state, name):
     wheel = wheel_today(state)
-    if wheel["spins"]:
+    if time.time() < wheel.get("next", 0):
         return {}
-    index = random.randrange(len(WHEEL_PRIZES))
-    won = wheel_prizes(name)[index]
+    slots = wheel_prizes(name)
+    index = random.randrange(len(slots))
+    kind, coins = slots[index]
     wheel["spins"] = 1
-    state["coins"] += won
+    wheel["next"] = int(time.time()) + COOLDOWN_SECONDS
     advance_quest(state, "spin")
-    details = {"gold": [{"goldAmount": won, "reason": "DAILY SPIN"}]}
+    if kind == "COIN":
+        state["coins"] += coins
+        details = {"gold": [{"goldAmount": coins, "reason": "DAILY SPIN"}]}
+    else:
+        details = open_pack(state, BOOSTER_CARDS, True) if kind == "PACK" else open_pack(state, 1, False)
     reward_id = str(uuid.uuid4())
     return {
-        "prizeType": 0, "prizeIndex": index, "prizeDetails": details,
+        "prizeType": kind, "prizeIndex": index, "prizeDetails": details,
         "currentRewardId": reward_id, "unopenedRewards": {reward_id: reward(details)},
     }
 
 
-# The store's packs: item id -> (price in coins, cards inside). Prices are ours.
-PACKS = {"battlepack1": (300, 10), "battlepack2": (300, 10), "boosterpack": (100, 5),
-         "10_battle_pack_1": (300, 10), "10_battle_pack_2": (300, 10)}
+BOOSTER_CARDS, BATTLE_PACK_CARDS = 8, 22   # the real pack sizes (two interviews); the cards are random here
+FREE_PACK_CARDS = 3         # the free daily pack in a video: three cards, no Skylanders
+# The store's packs: item id -> (price in coins, cards inside). Prices are ours (the real ones were in dollars).
+PACKS = {"battlepack1": (300, BATTLE_PACK_CARDS), "battlepack2": (300, BATTLE_PACK_CARDS), "boosterpack": (100, BOOSTER_CARDS),
+         "10_battle_pack_1": (300, BATTLE_PACK_CARDS), "10_battle_pack_2": (300, BATTLE_PACK_CARDS)}
 FEATURED_COUNT = 3          # card slots on the store's first page; the game rejects any other number
-FEATURED_PRICE = 75
+# The three featured slots, left to right: (rarity, price in coins). Two videos showed the same pattern:
+# common 5, common 25, rare 200 (Shield of Elements / Grape Shot / Prophetic Pick, then Anvilanche /
+# Sucks to Be You / Splish Splash). The price follows the slot, not the energy cost (Anvilanche costs 8
+# and Shield of Elements 1, both 5). Whether the slots ever change (e.g. on other days) is unknown.
+FEATURED_SLOTS = [("common", 5), ("common", 25), ("rare", 200)]
+assert len(FEATURED_SLOTS) == FEATURED_COUNT
+
+
+def featured_price(card):
+    cards = featured_today()
+    return FEATURED_SLOTS[cards.index(card)][1] if card in cards else 0
 
 
 def shop_cards():
@@ -622,13 +758,18 @@ def shop_cards():
                   and not re.search("reward|training", c.get("CardName", "")))
 
 
-def card_instance(def_id):
-    return {"defId": def_id, "playerId": "local", "cardVariant": "None", "level": 1,
+def card_instance(def_id, state=None):
+    level = state.get("levels", {}).get(def_id, 1) if state else 1
+    return {"defId": def_id, "playerId": "local", "cardVariant": "None", "level": level,
             "heroicLevel": 0, "maxXp": 100, "earnedXp": 0, "levelUpPrice": 0}
 
 
 def featured_today():
-    return random.Random(date.today().isoformat()).sample(shop_cards(), FEATURED_COUNT)
+    """Today's featured cards in slot order, drawn by the slot's rarity (same three all day)."""
+    rng, picked = random.Random(date.today().isoformat()), []
+    for rarity, _ in FEATURED_SLOTS:
+        picked.append(rng.choice([c for c in shop_cards() if rarity_of(c) == rarity and c not in picked]))
+    return picked
 
 
 def bought_today(state):
@@ -643,11 +784,7 @@ def purchase(state, price, cards, details):
     """Take the coins, add the cards, and describe the reward to show."""
     state["coins"] -= price
     advance_quest(state, "shop")
-    extra = state.setdefault("extra", {})
-    for card in cards:
-        if card_copies(state, card) == 0:
-            mark_new(state, card)
-        extra[card] = extra.get(card, 0) + 1
+    grant_cards(state, cards)
     reward_id = str(uuid.uuid4())
     return {"currentRewardId": reward_id, "unopenedRewards": {reward_id: reward(details)}}
 
@@ -656,17 +793,42 @@ def buy_pack(state, item):
     price, count = PACKS[item]
     if state["coins"] < price:
         return {}
-    cards = random.sample(shop_cards(), count)
     # Shown one card at a time: the game's own pack-opening animation never finishes here.
-    return purchase(state, price, cards, {"cards": [{"card": card_instance(c)} for c in cards]})
+    return purchase(state, price, [], open_pack(state, count))
+
+
+def free_pack_available(state):
+    if "free_pack" in state and "free_pack_at" not in state:    # an earlier save: a date, not a time
+        state["free_pack_at"] = time.time() if state["free_pack"] == date.today().isoformat() else 0
+    return time.time() >= state.get("free_pack_at", 0) + COOLDOWN_SECONDS
+
+
+def free_pack_status(state):
+    later = int(state.get("free_pack_at", 0) + COOLDOWN_SECONDS)
+    if free_pack_available(state):
+        later = int(time.time()) + COOLDOWN_SECONDS
+    return {"available": free_pack_available(state), "nextPayout": later, "alertTime": later,
+            "reminderTime": later}
+
+
+def claim_free_pack(state):
+    """One free pack of FREE_PACK_CARDS cards every COOLDOWN_SECONDS. The reply layout is a guess (like a purchase)."""
+    if not free_pack_available(state):
+        return {}
+    state["free_pack_at"] = time.time()
+    details = open_pack(state, FREE_PACK_CARDS, False)
+    reward_id = str(uuid.uuid4())
+    return {"currentRewardId": reward_id, "unopenedRewards": {reward_id: reward(details)}}
 
 
 def buy_featured(state, card):
-    if card not in featured_today() or card in bought_today(state) or state["coins"] < FEATURED_PRICE:
+    price = featured_price(card)
+    if card not in featured_today() or card in bought_today(state) or state["coins"] < price:
         return {}
     bought_today(state).append(card)
-    details = {"cards": [{"card": card_instance(card)}]}
-    reply = purchase(state, FEATURED_PRICE, [card], details)
+    details = {"cards": []}
+    reply = purchase(state, price, [card], details)
+    details["cards"].append({"card": card_instance(card, state)})
     return {**reply, "prizeType": 1, "prizeIndex": 0, "prizeDetails": details}
 
 
@@ -737,7 +899,7 @@ def redeem_ticket(state, rest, body):
 # (a video showed the "Complete Advanced Training" quest card and a pack that drops 8 cards).
 ADVANCED_TRAINING = ["3abb042e-bd28-4756-ac80-68f1927305c5", "b19a1f04-c4fe-4297-a593-f99b88651072",
                      "26975df4-baad-46c5-9bd3-1c53f077e71f"]
-ADVANCED_PACK_CARDS = 8     # from the video; which cards it holds is a guess (random, like store packs)
+ADVANCED_PACK_CARDS = BOOSTER_CARDS     # from the video; which cards it holds is a guess (random, like store packs)
 
 
 def advanced_training_pack(state):
@@ -746,14 +908,24 @@ def advanced_training_pack(state):
     if state.get("advanced_pack") or any(state["missions"].get(m, 0) < 1 for m in ADVANCED_TRAINING):
         return
     state["advanced_pack"] = True
-    cards = random.sample(shop_cards(), ADVANCED_PACK_CARDS)
-    extra = state.setdefault("extra", {})
-    for card in cards:
-        if card_copies(state, card) == 0:
-            mark_new(state, card)
-        extra[card] = extra.get(card, 0) + 1
-    state.setdefault("locker", {})[str(uuid.uuid4())] = reward(
-        {"cards": [{"card": card_instance(c)} for c in cards]})
+    details = open_pack(state, ADVANCED_PACK_CARDS, one_new_skylander=True)
+    locker = state.setdefault("locker", {})
+    # Three videos show a "QUEST COMPLETE" card ("Complete Advanced Training", 1 / 1, a Battlecast card
+    # back, "ADVANCED TRAINING") after the last tutorial battle. It is sent like the daily quests' notice;
+    # the "PACK" reward parameter is a guess (the game's real word for it is not known).
+    locker[str(uuid.uuid4())] = {
+        "type": "QUEST", "createTime": int(time.time()),
+        "quests": [{
+            "questProgression": {"id": "advanced_training", "questType": "advanced_training",
+                                 "targetValue": 1, "targetProgress": 1, "finished": True,
+                                 "valid": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(midnight())),
+                                 "gemCost": 0},
+            "questUIDetails": {"titleLocsKey": "quest_advanced_training_title",
+                               "descLocsKey": "quest_advanced_training_desc",
+                               "rewardParams": ["PACK", str(ADVANCED_PACK_CARDS)], "locsParams": []},
+        }],
+    }
+    locker[str(uuid.uuid4())] = reward(details)
 
 
 def route(method, key, rest, body, state):
@@ -770,10 +942,10 @@ def route(method, key, rest, body, state):
             return wheel_status(state)
         if rest == "goldentickets/inventory":
             return ticket_inventory(state)
-        if rest == "dailycards":        # the free card pack: every card is already owned
-            later = midnight()
-            return {"available": False, "nextPayout": later, "alertTime": later,
-                    "reminderTime": later}
+        if rest == "dailycards":
+            return free_pack_status(state)
+        if rest == "dailycards/cards":      # GET or POST: claim the day's free pack
+            return claim_free_pack(state)
         if rest == "status":
             return {"checkRequired": False}
         if rest == "" and method == "GET":
@@ -781,7 +953,7 @@ def route(method, key, rest, body, state):
                 "playerName": state["name"], "customNameSet": True, "coins": state["coins"],
                 "cards": owned_cards(state), "characters": owned_characters(state),
                 "cardCount": len(owned_cards(state)), "characterCount": len(owned_characters(state)),
-                "characterScore": 0, "playerMatchRecord": {"wins": 0, "losses": 0},
+                "characterScore": skylanders_level(state), "playerMatchRecord": {"wins": 0, "losses": 0},
                 "goldenTicketsInventory": ticket_inventory(state),
             }
         if rest == "name":
@@ -841,7 +1013,7 @@ def route(method, key, rest, body, state):
     if key == "commerce" and rest == "sku/featuredcards":
         sold = bought_today(state)
         return {"expiryTime": midnight(), "featuredCards": [
-            {"defId": c, "cardVariant": "None", "price": FEATURED_PRICE,
+            {"defId": c, "cardVariant": "None", "price": featured_price(c),
              "purchaseAllowed": c not in sold} for c in featured_today()]}
     if key == "commerce" and method != "GET" and rest.startswith("sku/featuredcards/"):
         return buy_featured(state, rest.rpartition("/")[2])
@@ -851,7 +1023,8 @@ def route(method, key, rest, body, state):
         name = rest.partition("/")[2]
         if method != "GET":
             return spin(state, name)
-        return {"price": 0, "rewards": [{"prizeType": 0, "value": v} for v in wheel_prizes(name)]}
+        return {"price": 0, "rewards": [{"prizeType": kind, "coinValue": coins, "value": coins}
+                                        for kind, coins in wheel_prizes(name)]}
     if key == "quests":
         return {"questlist": quest_list(state)}
     if key == "locker":
