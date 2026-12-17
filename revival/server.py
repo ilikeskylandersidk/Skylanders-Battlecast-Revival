@@ -937,7 +937,7 @@ def advance_quest(state, quest):
 
 def advanced_training_quest(state):
     """The first-day quest "Complete Advanced Training" (0 / 1, a card back as its reward), shown first
-    in the list until the last tutorial battle gives the pack. The "PACK" reward word is a guess."""
+    in the list until the last tutorial battle gives the pack. The reward word is "BOOSTER" (QuestRewardUnit in the game: GOLD, BOOSTER, CARD)."""
     done = 1 if state.get("advanced_pack") else 0
     return {
         "questProgression": {
@@ -947,7 +947,7 @@ def advanced_training_quest(state):
         },
         "questUIDetails": {
             "titleLocsKey": "quest_advanced_training_title", "descLocsKey": "quest_advanced_training_desc",
-            "rewardParams": ["PACK", str(ADVANCED_PACK_CARDS)], "locsParams": [],
+            "rewardParams": ["BOOSTER", "1"], "locsParams": [],
         },
     }
 
@@ -1005,7 +1005,8 @@ def advanced_training_pack(state):
     locker = state.setdefault("locker", {})
     # Three videos show a "QUEST COMPLETE" card ("Complete Advanced Training", 1 / 1, a Battlecast card
     # back, "ADVANCED TRAINING") after the last tutorial battle. It is sent like the daily quests' notice;
-    # the "PACK" reward parameter is a guess (the game's real word for it is not known).
+    # the reward parameter is QuestRewardUnit "BOOSTER" (read from the game's code: GOLD, BOOSTER, CARD;
+    # the quest card's icon is the sprite of that name, so "PACK" left it black).
     locker[str(uuid.uuid4())] = {
         "type": "QUEST", "createTime": int(time.time()),
         "quests": [{
@@ -1015,10 +1016,32 @@ def advanced_training_pack(state):
                                  "gemCost": 0},
             "questUIDetails": {"titleLocsKey": "quest_advanced_training_title",
                                "descLocsKey": "quest_advanced_training_desc",
-                               "rewardParams": ["PACK", str(ADVANCED_PACK_CARDS)], "locsParams": []},
+                               "rewardParams": ["BOOSTER", "1"], "locsParams": []},
         }],
     }
-    locker[str(uuid.uuid4())] = reward(details)
+    locker[str(uuid.uuid4())] = reward(details)     # held back by hold_back_card_rewards() until the map
+
+
+def hold_back_card_rewards(state):
+    """Take notices that contain cards or Skylanders out of the locker and keep them in the save
+    until the island map. The post-battle screen cannot draw cards: with one in the locker it showed
+    the coin notice once per card, then raised a NullReferenceException every frame (a stuck VICTORY
+    screen). In the real game these packs (Advanced Training) show on the island map."""
+    locker = state.setdefault("locker", {})
+    for notice_id, notice in list(locker.items()):
+        details = notice.get("details") or {}
+        if notice.get("type") == "REWARD" and (details.get("cards") or details.get("characters")):
+            state.setdefault("waiting_rewards", {})[notice_id] = locker.pop(notice_id)
+
+
+def release_waiting_rewards(state):
+    """Give the held-back notices back once no other notice is left in the locker. The game asks for
+    the mission list on the island map; a guess that the post-battle screen has finished by then."""
+    waiting = state.get("waiting_rewards")
+    locker = state.setdefault("locker", {})
+    if waiting and not locker:
+        locker.update(waiting)
+        state["waiting_rewards"] = {}
 
 
 def route(method, key, rest, body, state):
@@ -1088,6 +1111,9 @@ def route(method, key, rest, body, state):
                         }
                 state["missions"][mission] = max(body.get("progress", 0), state["missions"].get(mission, 0))
                 advanced_training_pack(state)
+            hold_back_card_rewards(state)
+        else:
+            release_waiting_rewards(state)
         return mission_list(state)
     if key == "commerce" and rest.startswith(("cardlevel/", "characterlevel/")):
         # Pay coins to raise a card or Skylander one level (up to 10). The game then asks for the
@@ -1138,13 +1164,12 @@ def route(method, key, rest, body, state):
         return {"friends": [], "invites": [], "presence": []}
     if key == "stats":
         if rest.startswith("status"):
-            # After a battle the game asks this every few seconds until the match record counts as
-            # processed, and sits on the victory screen until then. The reply's field names are
-            # not known (the game's code only shows it reads a "status" response), so give the
-            # likely ones; fields the game does not read are ignored.
-            return {"id": "local", "matchid": "local", "matchId": "local", "status": "Complete",
-                    "state": "Complete", "complete": True, "completed": True, "isDone": True,
-                    "done": True}
+            # After a battle the game asks this every few seconds and sits on the victory screen until
+            # the answer says the match record is ready. Read from the game's code
+            # (GetMatchRecordStatusResponse): one field, "result"; 0 means "not ready yet" (ask again,
+            # which is what the missing field gave: the game polled forever), 1 and 2 let it go on to
+            # the rewards. The other names are old guesses and are ignored.
+            return {"result": 1, "id": "local", "matchid": "local", "status": "Complete"}
         return {"id": "local"}
     return None
 
