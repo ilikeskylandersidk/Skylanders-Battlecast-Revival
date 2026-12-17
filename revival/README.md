@@ -82,7 +82,7 @@ with our own placeholder text), and the count is always 0.
 
 Levelling up (Collection, LEVEL UP button): costs coins and runs from level 1 to 10. The price is
 50 / 100 / 200 / 400 coins times the current level for common / rare / epic / ultimate cards
-(Skylanders count as rare). These costs are best guesses, not the game's real values: the real
+(Skylanders use their own rarity from the game data). These costs are best guesses, not the game's real values: the real
 costs and how the game earned experience are not known, so the experience bar is always shown full.
 To change them, edit `LEVEL_PRICE` (the coins per rarity) and `MAX_LEVEL` near the top of
 `server.py`, or the formula in `level_price()` right below them, then restart the server (close and

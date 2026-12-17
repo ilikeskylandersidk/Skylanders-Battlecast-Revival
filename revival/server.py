@@ -260,7 +260,7 @@ def level_price(def_id, level):
     """Coins to take a card or Skylander from `level` to the next one (0 at the top)."""
     if level >= MAX_LEVEL:
         return 0
-    rarity = CARDS.get(def_id, {}).get("CardRarity") or "rare"
+    rarity = (CARDS.get(def_id) or CHARACTERS.get(def_id) or {}).get("CardRarity") or "rare"
     return LEVEL_PRICE.get(rarity, 100) * level
 
 
