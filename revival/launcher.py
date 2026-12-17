@@ -149,10 +149,16 @@ def unpack_bundles(device):
             local = Path(temp) / "assets" / "AssetBundles"
             (local / "localVersion.txt").write_text(BUNDLE_VERSION)
             device.run("shell", "rm", "-rf", target)
-            device.run("shell", "mkdir", "-p", target.rsplit("/", 1)[0])
-            result = device.run("push", str(local), target)
-            if result.returncode:
-                raise SystemExit("Unpacking the asset bundles failed:\n" + result.stderr)
+            device.run("shell", "mkdir", "-p", target)
+            # Pushing a whole folder failed here ("secure_mkdirs failed: Operation not permitted",
+            # on stdout), so make the folders, then push the files one by one.
+            files = sorted(p for p in local.rglob("*") if p.is_file())
+            folders = sorted({p.parent.relative_to(local).as_posix() for p in files} - {"."})
+            device.run("shell", "mkdir -p " + " ".join(f"{target}/{f}" for f in folders))
+            for path in files:
+                result = device.run("push", str(path), f"{target}/{path.relative_to(local).as_posix()}")
+                if result.returncode:
+                    raise SystemExit("Unpacking the asset bundles failed:\n" + result.stdout + result.stderr)
 
 
 def set_scan_scene(device):
