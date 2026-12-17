@@ -102,7 +102,13 @@ def game_strings():
     for mission in GAME["missions"].values():
         if mission:
             key = mission.get("namelockey", "")
-            text[key] = (mission.get("description") or title(key.removesuffix("_name"))).upper()
+            # The game files keep a developer note here, e.g. '"Engulfed" Mission 1. Flames of ...'.
+            # The quoted part is the mission's name.
+            note = mission.get("description") or ""
+            quoted = re.match(r'\s*["\u201c]([^"\u201d]+)["\u201d]', note)
+            after = re.search(r"MISSION \d+:\s*(.+)$", note, re.I)      # "ADVENTURE 1, AIR CAMPAIGN, MISSION 1: GUST OR GLORY"
+            name = quoted.group(1) if quoted else after.group(1) if after else note
+            text[key] = (name or title(key.removesuffix("_name"))).upper()
             for field, value in mission.items():
                 if field.startswith("briefing"):
                     text[value] = ""
@@ -256,17 +262,29 @@ PATH_KEYS = [
 ]
 
 
+def retry_file(action):
+    """The folder is synced by OneDrive, which now and then locks a file for a moment
+    (PermissionError). Try again for a few seconds instead of failing the request."""
+    for attempt in range(40):
+        try:
+            return action()
+        except PermissionError:
+            if attempt == 39:
+                raise
+            time.sleep(0.1)
+
+
 def load_save():
     state = {"name": "Portal Master", "coins": 1000, "decks": {}, "missions": {}, "tutorials": {}}
     if SAVE.exists():
-        state.update(json.loads(SAVE.read_text(encoding="utf-8")))
+        state.update(json.loads(retry_file(lambda: SAVE.read_text(encoding="utf-8"))))
     return state
 
 
 def write_save(state):
     tmp = SAVE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, indent=1), encoding="utf-8")
-    os.replace(tmp, SAVE)
+    retry_file(lambda: tmp.write_text(json.dumps(state, indent=1), encoding="utf-8"))
+    retry_file(lambda: os.replace(tmp, SAVE))
 
 
 MAX_LEVEL = 10
@@ -381,10 +399,18 @@ def mission_deck(state, body):
     if custom:
         card_ids = custom.get("cards", [])
     else:
-        deck = DECKS.get(deck_id) or next(
-            (d for d in DECKS.values() if d.get("CharacterID") in wanted), None
-        ) or next(iter(DECKS.values()))
-        card_ids = [c["CardDefId"] for c in deck["DeckCards"]]
+        # Each Skylander has its own 10 card starter deck. A battle with three Skylanders gets all
+        # three decks together (picking only the first one gave a hand of a single element).
+        deck = DECKS.get(deck_id)
+        if deck:
+            decks = [deck]
+        else:
+            decks = [d for who in wanted for d in DECKS.values() if d.get("CharacterID") == who]
+        decks = decks or [next(iter(DECKS.values()))]
+        card_ids = [c["CardDefId"] for d in decks for c in d["DeckCards"]]
+        if not deck:
+            # The game draws in the order it is given, so mix the three decks together.
+            random.shuffle(card_ids)
     return {
         "cards": [xp_info(i, 1, state) for i in card_ids],
         "characters": [xp_info(i, 1, state) for i in wanted],

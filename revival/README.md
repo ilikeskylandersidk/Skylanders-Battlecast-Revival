@@ -111,7 +111,7 @@ without testing.
 | `Battlecast-patched.apk` | Points at `http://127.0.0.1:8080`; Google sign-in skipped; SCAN and real-money buttons do nothing |
 | `Battlecast-scan.apk` | The same with SCAN working (made by `patch_apk.py --scan`) |
 | `set_vuforia_key.py` | Puts your Vuforia key into the scan screen; the launcher uses it |
-| `server.py` | Stand-in server; progress in `save.json` |
+| `server.py` | Stand-in server; progress in `save.json` (reads and writes retry for a few seconds, because OneDrive can lock the file briefly) |
 | `ui_text.json`, `card_text.json`, `effect_text.json` | Menu labels, card text, villain and effect text |
 | `gamedata.json` | Card, character, deck and mission data read from the game files |
 | `launcher.py` | Starts the server and BlueStacks, installs, connects and opens the game |
@@ -127,3 +127,5 @@ without testing.
 
 Not yet checked: 20 cards, 3 characters and 2 missions that `extract_data.py` did not read;
 rewards for finishing missions; deleting and saving a deck.
+Mission battles use the three chosen Skylanders' starter decks together (10 cards each, 30 in all, shuffled together because the game draws in the order given); before 2026-12-17 only the first Skylander's deck was used, so you only drew one element.
+Mission names come from the quoted or "MISSION n:" part of the developer note in the game files. The Fire Realm briefing for mission 1, the Fire Realm battle rules and the names of missions 1 and 2 are written from a gameplay video in `ui_text.json`; other briefings are empty, and Tech, Magic, Earth and Kaos missions only have placeholder names ("TECH MISSION 4").
