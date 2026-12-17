@@ -17,6 +17,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import sys
+sys.path.insert(0, str(Path(__file__).parent))   # -I leaves this folder out
+import scan
+import set_vuforia_key
+
 HERE = Path(__file__).parent
 SAVE = HERE / "save.json"
 LOG = HERE / "requests.log"
@@ -208,6 +213,8 @@ def add_card_text(text, title):
 
 
 STRINGS = game_strings()
+if set_vuforia_key.enabled():
+    STRINGS["mainmenu_scan"] = STRINGS["mainmenu_scanner_text"] = "SCAN"    # both say it is off
 
 PATH_KEYS = [
     "assetbundles", "audioAssets", "commerce", "definitions", "friends", "localization",
@@ -247,6 +254,32 @@ def owned_characters():
     return [xp_info(i) for i, c in CHARACTERS.items() if c.get("IsPlayable")]
 
 
+def scan_card(state, action, body):
+    """A card held up to the game's SCAN screen: "check" it, then "register" a new one.
+
+    The game sends the serial number it read from the notches on the card's edge, so each
+    printed card adds one copy, once.
+    """
+    status_owned, status_available, status_ten_copies = 0, 2, 3    # the game's numbers
+    def_id = GAME.get("artargets", {}).get(body.get("targetName"))
+    serial = f"{body.get('targetName')}:{body.get('serial')}"
+    card = CARDS.get(def_id)
+    scanned = state.setdefault("scanned", [])
+    copies = 3 + state.get("extra", {}).get(def_id, 0)
+    if not card or not card.get("IsCollectable") or serial in scanned:
+        status = status_owned          # Skylanders are always owned already
+    elif copies >= 10:
+        status = status_ten_copies
+    else:
+        status = status_available
+    if action == "check":
+        return {"status": status}
+    if status == status_available:
+        scanned.append(serial)
+        state.setdefault("extra", {})[def_id] = copies - 2
+    return {"status": status, "cardDefId": def_id or "", "cardLevel": 1}
+
+
 def config(base):
     return {
         "version": "1", "force_upgrade": False, "use_remote_assets": False,
@@ -260,7 +293,7 @@ def config(base):
         # True means the feature is switched ON, except for "maintenance".
         "killswitches": {
             # scan stays on although it cannot work: off, the game shows a message whose OK
-            # button is dead. patch_apk.py makes the SCAN button do nothing instead.
+            # button is dead. Without your own Vuforia key, patch_apk.py makes SCAN do nothing instead.
             "maintenance": False, "store": True, "scan": True, "versus": False,
             "story": True, "tutorial": True, "collection": True, "quests": True,
             # friends off: on, the game looks for a live presence server and throws
@@ -467,6 +500,8 @@ def quest_list(state):
 
 def route(method, key, rest, body, state):
     """Return the reply for one request, or None when it is not handled yet."""
+    if key == "playercards" and rest in ("card/check", "card/register"):
+        return scan_card(state, rest.rpartition("/")[2], body)
     if key == "playerdata":
         if rest == "wheelspin":
             return wheel_status(state)
@@ -559,7 +594,51 @@ def route(method, key, rest, body, state):
     return None
 
 
+def scan_request(method, path, body, state):
+    """The webcam card scanner's own page. Returns (content type, bytes)."""
+    names = scan.catalogue(CARDS, STRINGS)
+    # Skylander cards are recognised too; every Skylander is already owned.
+    skylanders = {i: STRINGS.get(c.get("characterlockey", ""), "")
+                  for i, c in CHARACTERS.items() if c.get("IsPlayable")}
+    names.update({i: n for i, n in skylanders.items() if n})
+
+    def cards(ids):
+        return [{"id": i, "name": names[i] + (" (Skylander)" if i in skylanders else "")} for i in ids]
+
+    if path == "scan":
+        return "text/html; charset=utf-8", (HERE / "scan.html").read_bytes()
+    reply = {"error": "Unknown request."}
+    if path == "scan/cards":
+        reply = {"cards": cards(sorted(names, key=names.get))}
+    elif path == "scan/read" and method == "POST":
+        try:
+            reply = {"cards": cards(scan.match(scan.read_text(body["image"]), names))}
+        except Exception as error:      # shown on the page
+            reply = {"error": str(error)}
+    elif path == "scan/add" and method == "POST" and body.get("id") in skylanders:
+        reply = {"owned": 1}
+    elif path == "scan/add" and method == "POST" and body.get("id") in names:
+        extra = state.setdefault("extra", {})
+        extra[body["id"]] = extra.get(body["id"], 0) + 1
+        write_save(state)
+        reply = {"owned": 3 + extra[body["id"]]}
+    return "application/json", json.dumps(reply).encode()
+
+
 class Handler(BaseHTTPRequestHandler):
+    def send_scan(self, path, body, state):
+        # Only the scan page itself may post, not other websites open in the browser.
+        origin = self.headers.get("Origin")
+        if origin and origin != f"http://{self.headers.get('Host')}":
+            self.send_error(403)
+            return
+        kind, data = scan_request(self.command, path, body, state)
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def handle_request(self):
         parts = urlsplit(self.path)
         length = int(self.headers.get("Content-Length") or 0)
@@ -572,6 +651,9 @@ class Handler(BaseHTTPRequestHandler):
         path = parts.path.strip("/")
         reply = None
         state = load_save()
+        if path == "scan" or path.startswith("scan/"):
+            self.send_scan(path, body, state)
+            return
         if path.endswith("config"):
             reply = config(f"http://{self.headers.get('Host')}")
         elif path.startswith("api/"):

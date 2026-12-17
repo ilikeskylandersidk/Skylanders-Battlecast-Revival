@@ -51,8 +51,41 @@ on to load; tickets are shown but cannot be earned.
 
 Quests: three a day (win a new story mission 150 coins, spin the wheel 50, buy in the store 50).
 
+Scanning real cards in the game (AR): the game's own SCAN button works with your own Vuforia
+licence key, because the built-in one is canceled. The character appears on the card, using the
+card pictures and 3D models that ship with the game. A card's first scan adds one copy to your
+collection (up to ten). Skylander cards are always owned already. To set it up:
+
+1. Save your Vuforia licence key as `revival\vuforia_key.txt`. It stays on this PC (git-ignored).
+2. Build the version with SCAN switched on: `py -I patch_apk.py <original.apk> --scan`, which
+   writes `Battlecast-scan.apk`. Without a Java JDK it signs with Git's `openssl` and the existing
+   `signing.keystore`.
+3. Start the game with `Play Battlecast.bat`. When both files exist, it installs that version and
+   puts your key into the scan screen. Otherwise SCAN stays off.
+
+The camera is the one BlueStacks is set to use, and its picture must not be mirrored. By default
+BlueStacks mirrored the webcam, and no card could match. What fixed it here: close BlueStacks,
+then in `C:\ProgramData\BlueStacks_nxt\bluestacks.conf` set, for your instance,
+`camera_backend="ffmpeg"` (it was `"qt"`) and `camera_device="HORI USB camera standard"` (use your
+camera's name; avoid "Integrated IR Camera", which is black and white). The setting is only read
+when BlueStacks starts. Changing the camera in BlueStacks' own settings may undo this.
+
+Confirmed 2026-12-17: with the USB camera, the game recognised Stealth Elf (a card shown on a phone
+screen) and she appeared, and the scan reached `card/check`. A printed card has not been tried yet.
+Hold the card flat, large in the frame, well lit; tilt the top of the card away from the camera to
+see the character from the front. The picture can freeze for about 10 seconds when SCAN opens
+(the camera starting). The game pauses its music on the scan screen and restores it on leaving.
+The green button opens a golden ticket panel; tickets are not supported (the "i" popup says so
+with our own placeholder text), and the count is always 0.
+
+Scanning without a key: while the game is running, open http://127.0.0.1:8080/scan in a browser on
+this PC. It reads the card's printed name from the webcam with the text reader built into Windows
+(`scan.html`, `scan.py`, `ocr.ps1`) and adds a copy of the card. Restart the game to see it.
+Tested with cards cropped from game screenshots, not yet with a webcam and printed cards.
+
 Switched off or not working:
-- SCAN: the camera library's licence key has been cancelled. The button does nothing.
+- The game's own SCAN button, unless you set up your own key (see above): the built-in Vuforia
+  licence key is canceled, so the button does nothing.
 - LEVEL UP on a card: does nothing.
 - Friends and versus, the free card pack, and achievements (they need Google sign-in).
 
@@ -63,11 +96,13 @@ without testing.
 | File | Purpose |
 |---|---|
 | `Battlecast-patched.apk` | Points at `http://127.0.0.1:8080`; Google sign-in skipped; SCAN and real-money buttons do nothing |
+| `Battlecast-scan.apk` | The same with SCAN working (made by `patch_apk.py --scan`) |
+| `set_vuforia_key.py` | Puts your Vuforia key into the scan screen; the launcher uses it |
 | `server.py` | Stand-in server; progress in `save.json` |
 | `ui_text.json`, `card_text.json`, `effect_text.json` | Menu labels, card text, villain and effect text |
 | `gamedata.json` | Card, character, deck and mission data read from the game files |
 | `launcher.py` | Starts the server and BlueStacks, installs, connects and opens the game |
-| `patch_apk.py` | Rebuilds the patched APK from the original (needs a Java JDK) |
+| `patch_apk.py` | Rebuilds the patched APK from the original (needs a Java JDK, or Git's openssl once `signing.keystore` exists) |
 | `signing.keystore` | Keep it, so rebuilt APKs install over the old one |
 
 ## If it gets stuck

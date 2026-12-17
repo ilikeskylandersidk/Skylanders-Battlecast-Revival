@@ -92,11 +92,22 @@ def main(apk, obb):
             if text:
                 strings.setdefault(key.decode(), text)
 
+    # Which card or Skylander each AR card picture is (the SCAN screen).
+    targets = {}
+    for data in blobs:
+        for match in re.finditer(rb"NameGUIDMap", data):
+            asset = text_asset(data, data.rfind(b"{", 0, match.start()))
+            if asset and asset[0] == "archaractertable":
+                text = asset[1].decode("utf-8-sig", "replace")
+                targets = json.loads(re.sub(r",(\s*[}\]])", r"\1", text))["NameGUIDMap"]
+    found["artargets"] = {name: item["DefID"] for name, item in targets.items()}
+
     out = Path(__file__).with_name("gamedata.json")
     out.write_text(json.dumps(found), encoding="utf-8")
     print(f"strings: {len(found.get('strings', {}))} read")
+    print(f"artargets: {len(found['artargets'])} read")
     for kind, items in found.items():
-        if kind == "strings":
+        if kind in ("strings", "artargets"):
             continue
         expected = sum(1 for n, k in paths.items() if k == kind and not n.startswith("_"))
         broken = sum(1 for v in items.values() if v is None)

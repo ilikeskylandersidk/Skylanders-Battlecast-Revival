@@ -1,17 +1,21 @@
 """Make a patched, re-signed copy of the Battlecast APK. The original is only read.
 
-Usage: py -I patch_apk.py <original.apk> [--server http://127.0.0.1:8080]
+Usage: py -I patch_apk.py <original.apk> [--server http://127.0.0.1:8080] [--scan]
 
 Changes, all inside Assembly-CSharp.dll:
   * the dead server address is replaced with --server
   * Google Play sign-in is replaced with a fixed local player
-  * the SCAN button on the main menu does nothing
+  * the SCAN button on the main menu does nothing, unless --scan is given; that build is written
+    to Battlecast-scan.apk and needs your own Vuforia key (see set_vuforia_key.py)
   * real-money purchases are blocked
 """
 import argparse
+import base64
+import hashlib
 import shutil
 import struct
 import subprocess
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -158,7 +162,7 @@ class Assembly:
             self.data[body:body + room] = code + bytes(room - len(code))
 
 
-def patch_dll(data, server):
+def patch_dll(data, server, scan=False):
     dll = Assembly(data)
     local = struct.pack("<I", dll.replace_url(OLD_URL, server))
     android = "FPAuth.AndroidAuthManager::"
@@ -171,9 +175,10 @@ def patch_dll(data, server):
         dll.set_body(android + name, FALSE + RET)
     dll.set_body(android + "GetAuthParams", LDNULL + RET)
     dll.set_body("FPAuth.AAuthManager::IsAuthenticated", TRUE + RET)
-    # Card scanning cannot work (the camera library's licence key is cancelled) and the scan
-    # screen never stops loading, so the SCAN button does nothing.
-    dll.set_body("MainMenu::OnPortalButtonPressed", RET)
+    # The camera library's built-in licence key is cancelled and the scan screen then never
+    # stops loading, so without your own key the SCAN button does nothing.
+    if not scan:
+        dll.set_body("MainMenu::OnPortalButtonPressed", RET)
     # No real money: these are the game's only two calls that start a Google Play payment.
     dll.set_body("RealMoneyPurchaseBehavior::MakePurchase", RET)
     dll.set_body("UpsightOfferPurchaseListener::OnGameStateLoaded", RET)
@@ -184,13 +189,67 @@ def java_tool(name):
     found = shutil.which(name)
     if not found:
         matches = sorted(Path(r"C:\Program Files\Java").glob(f"jdk*/bin/{name}.exe"))
-        if not matches:
-            raise SystemExit(f"{name} not found - a Java JDK is needed")
-        found = str(matches[-1])
+        found = str(matches[-1]) if matches else None
     return found
 
 
+def openssl_tool():
+    """Git for Windows ships openssl, which can sign when there is no Java."""
+    git = Path(r"C:\Program Files\Git")
+    for found in (shutil.which("openssl"), git / "usr/bin/openssl.exe", git / "mingw64/bin/openssl.exe"):
+        if found and Path(found).exists():
+            return str(found)
+    raise SystemExit("A Java JDK, or openssl with your existing signing.keystore, is needed")
+
+
+def digest(data):
+    return base64.b64encode(hashlib.sha256(data).digest()).decode()
+
+
+def attribute(key, value):
+    """One "key: value" line of a signature file, wrapped at 70 bytes."""
+    raw = f"{key}: {value}".encode()
+    lines, raw = [raw[:70]], raw[70:]
+    while raw:
+        lines.append(b" " + raw[:69])
+        raw = raw[69:]
+    return b"\r\n".join(lines) + b"\r\n"
+
+
+def sign_with_openssl(apk):
+    """The same APK (JAR) v1 signature jarsigner makes, with the same key."""
+    openssl = openssl_tool()
+    with zipfile.ZipFile(apk) as z:
+        sections = [(i.filename, attribute("Name", i.filename)
+                     + attribute("SHA-256-Digest", digest(z.read(i))) + b"\r\n")
+                    for i in z.infolist() if not i.is_dir()]
+    manifest = b"Manifest-Version: 1.0\r\n\r\n" + b"".join(s for _, s in sections)
+    summary = b"".join(
+        [b"Signature-Version: 1.0\r\n",
+         attribute("SHA-256-Digest-Manifest", digest(manifest)), b"\r\n"]
+        + [attribute("Name", name) + attribute("SHA-256-Digest", digest(section)) + b"\r\n"
+           for name, section in sections])
+    with tempfile.TemporaryDirectory() as temp:
+        pem, signed = Path(temp) / "key.pem", Path(temp) / "REVIVAL.SF"
+        subprocess.run([openssl, "pkcs12", "-in", str(KEYSTORE), "-passin", f"pass:{KEY_PASS}",
+                        "-nodes", "-out", str(pem)], check=True, capture_output=True)
+        signed.write_bytes(summary)
+        block = subprocess.run(
+            [openssl, "smime", "-sign", "-binary", "-noattr", "-md", "sha256", "-outform", "DER",
+             "-in", str(signed), "-signer", str(pem), "-inkey", str(pem)],
+            check=True, capture_output=True).stdout
+    with zipfile.ZipFile(apk, "a", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("META-INF/MANIFEST.MF", manifest)
+        z.writestr("META-INF/REVIVAL.SF", summary)
+        z.writestr("META-INF/REVIVAL.RSA", block)
+
+
 def sign(apk):
+    if KEYSTORE.exists() and not (java_tool("jarsigner")):
+        sign_with_openssl(apk)
+        return
+    if not java_tool("jarsigner"):
+        raise SystemExit("jarsigner not found - a Java JDK is needed to make the signing key")
     if not KEYSTORE.exists():
         subprocess.run([
             java_tool("keytool"), "-genkeypair", "-keystore", str(KEYSTORE),
@@ -208,9 +267,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("apk", type=Path)
     parser.add_argument("--server", default="http://127.0.0.1:8080")
+    parser.add_argument("--scan", action="store_true", help="leave the SCAN button working")
     options = parser.parse_args()
 
-    out = HERE / "Battlecast-patched.apk"
+    out = HERE / ("Battlecast-scan.apk" if options.scan else "Battlecast-patched.apk")
     with zipfile.ZipFile(options.apk) as source, zipfile.ZipFile(out, "w") as target:
         for info in source.infolist():
             name = info.filename
@@ -220,7 +280,7 @@ def main():
                 continue
             data = source.read(info)
             if name == DLL:
-                data = patch_dll(data, options.server.rstrip("/"))
+                data = patch_dll(data, options.server.rstrip("/"), options.scan)
             target.writestr(info, data, compress_type=info.compress_type)
     sign(out)
     print(f"Wrote {out}")

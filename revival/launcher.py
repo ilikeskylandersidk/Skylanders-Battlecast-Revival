@@ -4,6 +4,7 @@ Run through "Play Battlecast.bat", which uses pyw so that no window shows; messa
 launcher.log and problems pop up in a message box. Needs Android Debug Bridge switched on in BlueStacks.
 """
 import ctypes
+import hashlib
 import re
 import subprocess
 import sys
@@ -24,6 +25,9 @@ PREFERRED = "Nougat32"   # 32-bit Android 7; other instances are a fallback
 PORT = 8080
 BUNDLE_VERSION = "1.4.1187[1.0.0]"   # what the game expects in localVersion.txt
 QUIET = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # stops helper programs flashing windows
+
+sys.path.insert(0, str(HERE))   # -I leaves this folder out
+import set_vuforia_key
 
 
 def setting(name):
@@ -99,11 +103,12 @@ class Device:
 
 def install(device):
     stamp = HERE / "installed.txt"
-    version = str(APK.stat().st_mtime_ns)
+    apk = set_vuforia_key.SCAN_APK if set_vuforia_key.enabled() else APK
+    version = str(apk.stat().st_mtime_ns)
     present = PACKAGE in device.run("shell", "pm", "list", "packages", PACKAGE).stdout
     if not present or not stamp.exists() or stamp.read_text() != version:
         print("Installing the game...")
-        result = device.run("install", "-r", str(APK))
+        result = device.run("install", "-r", str(apk))
         # BlueStacks' HD-Adb can report "Success" on stderr rather than stdout.
         if "Success" not in (result.stdout + result.stderr).split():
             raise SystemExit("Install failed. If an unpatched copy of the game is installed, "
@@ -128,13 +133,14 @@ def unpack_bundles(device):
     with zipfile.ZipFile(OBB) as data:
         wanted = [e for e in data.infolist()
                   if e.filename.startswith("assets/AssetBundles/") and not e.is_dir()]
+        checked = [e for e in wanted if e.filename != set_vuforia_key.ENTRY]   # see set_scan_scene
         listing = device.run("shell", f"find {target} -type f -exec ls -ln {{}} +").stdout
         present = {}
         for line in listing.splitlines():
             fields = line.split()
             if len(fields) > 4 and "/AssetBundles/" in line:
                 present[line.split("/files/", 1)[-1]] = fields
-        if all(str(e.file_size) in present.get(e.filename, []) for e in wanted):
+        if all(str(e.file_size) in present.get(e.filename, []) for e in checked):
             return
         print("Unpacking the game's asset bundles (about 350 MB, first time only)...")
         device.run("shell", "am", "force-stop", PACKAGE)
@@ -147,6 +153,21 @@ def unpack_bundles(device):
             result = device.run("push", str(local), target)
             if result.returncode:
                 raise SystemExit("Unpacking the asset bundles failed:\n" + result.stderr)
+
+
+def set_scan_scene(device):
+    """Give the SCAN screen your Vuforia key, or the original scene when SCAN is off."""
+    scene = set_vuforia_key.scene(set_vuforia_key.enabled())
+    target = set_vuforia_key.TARGET
+    if hashlib.md5(scene).hexdigest() in device.run("shell", "md5sum", target).stdout.split():
+        return
+    device.run("shell", "am", "force-stop", PACKAGE)
+    with tempfile.TemporaryDirectory() as temp:
+        local = Path(temp) / "ar"
+        local.write_bytes(scene)
+        result = device.run("push", str(local), target)
+        if result.returncode:
+            raise SystemExit("Copying the scan screen failed:\n" + result.stderr)
 
 
 def main():
@@ -177,6 +198,7 @@ def main():
         device.wait_until_ready()
         install(device)
         unpack_bundles(device)
+        set_scan_scene(device)
         if not device.link_server():
             raise SystemExit("The game cannot reach the server. Close other BlueStacks "
                              "windows and Android devices, then run this again.")

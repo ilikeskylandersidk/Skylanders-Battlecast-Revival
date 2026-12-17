@@ -12,3 +12,7 @@ __pycache__/
 
 # Public copy of the code, kept separately
 github-copy/
+
+# Your own Vuforia licence key and the scene built with it
+revival/vuforia_key.txt
+revival/ar_bundle.tmp

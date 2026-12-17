@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Battlecast card scan</title>
+<style>
+  body { font: 18px system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; }
+  video { width: 100%; background: #000; border-radius: 8px; }
+  button, input { font: inherit; padding: 8px 14px; }
+  input { width: 100%; box-sizing: border-box; }
+  li { margin: 6px 0; }
+</style>
+<h1>Scan a card</h1>
+<p>Hold the card close and flat, with its name in good light, then press Scan.</p>
+<p><label>Camera: <select id="camera"></select></label></p>
+<video id="video" autoplay playsinline muted></video>
+<p><button id="scan">Scan</button></p>
+<p id="status"></p>
+<ul id="found"></ul>
+<p>Not found? Type the name:</p>
+<input id="search" autocomplete="off">
+<ul id="results"></ul>
+<script>
+const $ = id => document.getElementById(id);
+const say = text => { $("status").textContent = text; };
+
+async function post(path, data) {
+  const reply = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"},
+                                   body: JSON.stringify(data)});
+  const json = await reply.json();
+  if (!reply.ok || json.error) throw new Error(json.error || "The game server did not answer.");
+  return json;
+}
+
+function list(element, cards) {
+  element.replaceChildren(...cards.map(card => {
+    const item = document.createElement("li");
+    const add = document.createElement("button");
+    add.textContent = "Add " + card.name;
+    add.onclick = async () => {
+      try {
+        const reply = await post("/scan/add", {id: card.id});
+        say(`Added ${card.name}. You now have ${reply.owned}. Restart the game to see it.`);
+      } catch (error) { say(error.message); }
+    };
+    item.append(add);
+    return item;
+  }));
+}
+
+// A laptop can have an infrared camera too, so prefer any other one and let the user switch.
+async function start(id) {
+  const old = $("video").srcObject;
+  if (old) old.getTracks().forEach(track => track.stop());
+  const size = {width: {ideal: 1920}, height: {ideal: 1080}};
+  const stream = await navigator.mediaDevices.getUserMedia({video: id ? {...size, deviceId: {exact: id}} : size});
+  $("video").srcObject = stream;
+  return stream.getVideoTracks()[0];
+}
+
+async function openCamera() {
+  try {
+    let track = await start();
+    const cameras = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    const normal = cameras.find(c => !/\bIR\b|infrared/i.test(c.label));
+    if (/\bIR\b|infrared/i.test(track.label) && normal) track = await start(normal.deviceId);
+    $("camera").replaceChildren(...cameras.map(c => new Option(c.label, c.deviceId)));
+    $("camera").value = track.getSettings().deviceId;
+    setTimeout(checkPicture, 2000);
+  } catch (error) {
+    say("No camera: " + error.message + ". Allow the camera for this page and reload, or type the name.");
+  }
+}
+
+function checkPicture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 32;
+  const context = canvas.getContext("2d");
+  context.drawImage($("video"), 0, 0, 32, 32);
+  const pixels = context.getImageData(0, 0, 32, 32).data;
+  const black = pixels.every((value, i) => i % 4 === 3 || value < 16);
+  say(black ? "The picture is black. Pick the other camera, or open your laptop's camera cover or camera key." : "");
+}
+
+$("camera").onchange = () => start($("camera").value)
+  .then(() => setTimeout(checkPicture, 2000))
+  .catch(error => say("That camera did not start: " + error.message));
+openCamera();
+
+$("scan").onclick = async () => {
+  const video = $("video");
+  if (!video.videoWidth) return say("The camera is not ready.");
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+  say("Reading…");
+  list($("found"), []);
+  try {
+    const reply = await post("/scan/read", {image: canvas.toDataURL("image/jpeg", 0.95)});
+    list($("found"), reply.cards);
+    say(reply.cards.length ? "Which one is it?" : "I could not read a card name. Try again.");
+  } catch (error) { say(error.message); }
+};
+
+let cards = [];
+fetch("/scan/cards").then(reply => reply.json()).then(reply => { cards = reply.cards; });
+$("search").oninput = () => {
+  const wanted = $("search").value.trim().toLowerCase();
+  list($("results"), wanted ? cards.filter(c => c.name.toLowerCase().includes(wanted)).slice(0, 8) : []);
+};
+</script>
+</html>
