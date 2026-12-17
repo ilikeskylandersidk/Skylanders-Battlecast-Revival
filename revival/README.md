@@ -48,7 +48,7 @@ spin. Prizes are coins.
 Store (coins): three featured cards a day at 75 each, a booster pack of 5 cards for 100, and
 battle packs of 10 cards for 300. Bought cards are shown one at a time, because the game's own
 pack-opening animation never finishes here. The store needs the game's golden tickets switched
-on to load; tickets are shown but cannot be earned.
+on to load; tickets can be earned by scanning (see below).
 
 Quests: three a day (win a new story mission 150 coins, spin the wheel 50, buy in the store 50).
 
@@ -57,7 +57,7 @@ licence key, because the built-in one is canceled. The character appears on the 
 card pictures and 3D models that ship with the game. You start with a small starter set: the 5
 Skylanders and 80 cards that the tutorial and forced-deck story missions use, three copies of each
 card. Scanning any other Skylander card unlocks that Skylander. Each new printed spell or item card
-adds one copy (up to ten), told apart by the serial notches on its edge. To set it up:
+raises that card's level by one (the first copy unlocks it at level 1; up to level 10, then "You already have ten of this card"), and a second printed copy of a Skylander card does the same for the Skylander. Printed cards are told apart by the serial notches on their edge; the same card scanned twice counts once. The level-up-by-scan rule comes from a gameplay video (the LEVEL UP banner after a scan); that the level in the register reply (`cardLevel`) is what makes the game show the banner is a guess. To set it up:
 
 1. Save your Vuforia licence key as `revival\vuforia_key.txt`. It stays on this PC (git-ignored).
 2. Build the version with SCAN switched on: `py -I patch_apk.py <original.apk> --scan`, which
@@ -78,28 +78,43 @@ screen) and she appeared, and the scan reached `card/check`. A printed card has 
 Hold the card flat, large in the frame, well lit; tilt the top of the card away from the camera to
 see the character from the front. The camera takes a while to work after you press SCAN: the picture can freeze for about 10
 seconds while the camera starts, so wait before holding up a card. The game pauses its music on the scan screen and restores it on leaving.
-The green button opens a golden ticket panel; tickets are not supported (the "i" popup says so
-with our own placeholder text), and the count is always 0.
+The scan screen's meter panel (green ticket button, blue "i" button) shows the magic ticket meter; see "Magic tickets" below.
 
 Levelling up (Collection, LEVEL UP button): costs coins and runs from level 1 to 10. The price is
-50 / 100 / 200 / 400 coins times the current level for common / rare / epic / ultimate cards
-(Skylanders use their own rarity from the game data). These costs are best guesses, not the game's real values: the real
-costs and how the game earned experience are not known, so the experience bar is always shown full.
-To change them, edit `LEVEL_PRICE` (the coins per rarity) and `MAX_LEVEL` near the top of
-`server.py`, or the formula in `level_price()` right below them, then restart the server (close and
-reopen the game with `Play Battlecast.bat`). The ticket button beside LEVEL UP does nothing. Levels
-are saved in `save.json` under `levels`; whether a higher level changes how a card plays in battle
-has not been checked.
+flat per rarity, not multiplied by the level: 100 coins for common and 150 for rare, as seen in gameplay videos
+(Spit Fire 100 at levels 1, 2 and 3; Jet-Vac 150 at level 1). Epic 200 and ultimate 400 are guesses
+(Skylanders use their own rarity from the game data). The stats shown on a card do not change with
+level in the videos. The experience bar is always shown full. To change prices, edit `LEVEL_PRICE` and
+`MAX_LEVEL` near the top of `server.py`, then restart the server. Levels are saved in `save.json`
+under `levels` and are shared between coin level-ups, ticket level-ups and scans. Whether a higher
+level changes how a card plays in battle has not been checked.
+
+"New!" flag: a card or Skylander that was just unlocked (by scan, store or ticket) is sent with
+`isNew: true`, which the game should show as "New!" with a red count on the Skylanders tab (not yet
+checked in game). The list is saved in `save.json` under `new`. No request that tells the server the
+player has seen it is known from the game's code (only the locker's `pop` call), so the flag lapses by itself after
+`NEW_EXPIRY_SECONDS` (30 minutes, a guess); a request whose path contains `markasread` or `seen`
+under `playerdata` or `playercards` would also clear it (a guess at a name).
+
+Magic tickets (gameplay videos and the game's own text): the meter fills by scanning new physical epic or
+ultimate cards (and, in the real game, by buying coins, which is blocked here). A full meter gives
+one ticket of common, rare, epic or ultimate rarity; a ticket unlocks or levels a card of that
+rarity or lower. The four counts are in `save.json` under `tickets`, the meter under `ticket_points`
+and `next_ticket`, sent by `goldentickets/inventory` (and in the player data). Redeeming goes through
+`commerce/goldenticket/purchase/...` (the game's `RedeemTicketPostRequest`; the path is in the game's code, the body's layout
+is guessed and unverified). The TICKET INFO popup uses the real text. **Guesses:** the meter size `TICKET_METER` (100), points per
+scan `SCAN_POINTS` (epic 10, ultimate 25; only that ultimate gives more was seen), the order
+tickets are earned in (common, rare, epic, ultimate in turn, starting with ultimate), and that no
+reward notice is sent (the game's notice layout is unknown). Their constants are near the top of `server.py`.
 
 Scanning without a key: while the game is running, open http://127.0.0.1:8080/scan in a browser on
 this PC. It reads the card's printed name from the webcam with the text reader built into Windows
-(`scan.html`, `scan.py`, `ocr.ps1`) and adds a copy of the card. Restart the game to see it.
+(`scan.html`, `scan.py`, `ocr.ps1`) and registers it like a new printed card (each press counts as another copy, so it raises the level). Restart the game to see it.
 Tested with cards cropped from game screenshots, not yet with a webcam and printed cards.
 
 Switched off or not working:
 - The game's own SCAN button, unless you set up your own key (see above): the built-in Vuforia
   licence key is canceled, so the button does nothing.
-- LEVEL UP on a card: does nothing.
 - Friends and versus, the free card pack, and achievements (they need Google sign-in).
 
 If the game shows a message whose OK button does nothing, close the game and open it again. That
@@ -131,4 +146,8 @@ rewards for finishing missions; deleting and saving a deck.
 
 Mission battles that only ask for Skylanders get 30 cards drawn at random from the cards you own that are element-less or match the three Skylanders' elements (about a third neutral: `NEUTRAL_SHARE`, a guess) (up to three copies of each, shuffled because the game draws in the order given); if fewer than 30 qualify, your other cards and then the three Skylanders' starter decks fill the rest (`story_deck()` in `server.py`, `DECK_SIZE`). This is a guess from gameplay videos where some teams drew only neutral cards and one drew cards of its Skylanders' elements; the real rule is not known. Tutorial and forced decks are unchanged. Until 2026-12-17 the first Skylander's starter deck was used.
 The six card-type tooltips (gear, relic, snare, mute, subdue, bottle) are our own wording, since the game files hold none; the real wording is unknown.
+Scan screen labels from videos: "PLACE CARD IN CROSSHAIRS" (`crosshairsmsgkey`), "QUICK MODE" / "ON", the main menu's SHOP, SPIN AVAILABLE and CARDS TO LIFE. The scan messages are "You have already added this card to your collection" (`ownedtip`, a good match for the game's own "owned by self" name) and "This card has been successfully added to your collection" (`purchasedtip`: the key exists in the game's scan scene, but that it is this message is a guess). The plural versions are made up by analogy.
+Story missions pay the coins listed for each newly reached star (`star_coins()`); not yet checked in game.
+Battle packs and the daily spin wheel still differ from the real game (the real packs show Skylanders and spell cards; the real wheel has 10 slots with coins, packs and single cards). They are to be rebuilt later.
+
 Mission names come from the quoted or "MISSION n:" part of the developer note in the game files. The Fire Realm briefing for mission 1, the Fire Realm battle rules and the briefing and extra battle rule of mission 2, and the names of missions 1 and 2 are written from a gameplay video in `ui_text.json`; other briefings are empty, and Tech, Magic, Earth and Kaos missions only have placeholder names ("TECH MISSION 4").
