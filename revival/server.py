@@ -61,6 +61,10 @@ QUESTS = {
     "relics": (7, 70, "PLAY RELICS", "Play 7 relics"),
     "spells": (50, 60, "PLAY SPELLS", "Play 50 spells"),     # 60 coins in a screenshot
     "gear": (10, 70, "PLAY GEAR", "Play 10 gear cards"),     # seen in a screenshot, 70 coins
+    "kos": (5, 40, "KNOCKOUT", "KO 5 enemies"),
+    "damage": (3000, 50, "DAMAGE", "Do 3000 damage"),
+    "healing": (1000, 50, "HEALING", "Heal 1000 health"),
+    "cost5": (5, 40, "CARD COST", "Play 5 cards that cost 5 Energy"),
 }
 QUEST_ELEMENTS = ("AIR", "EARTH", "FIRE", "LIFE", "MAGIC", "TECH", "UNDEAD", "WATER")
 for _element in QUEST_ELEMENTS:
@@ -70,7 +74,7 @@ for _id, _character in CHARACTERS.items():
     if str(_character.get("element", "")).upper() in QUEST_ELEMENTS:
         QUESTS[f"charwins_{_id}"] = (5, 100, "CHARACTER WINS", "")
 # Kinds drawn from for the three daily quests (one variant is picked for the element and Skylander kinds).
-QUEST_KINDS = ["story", "spin", "shop", "wins", "relics", "spells", "gear", "wins_element", "charwins"]
+QUEST_KINDS = ["story", "spin", "shop", "wins", "relics", "spells", "gear", "kos", "damage", "healing", "cost5", "wins_element", "charwins"]
 
 
 # Menu labels missing from the game's partial English file.
@@ -1038,35 +1042,34 @@ def advance_quest(state, quest, amount=1):
 
 
 def count_plays(match):
-    """(relics, spells, gear) the human player played in a match record. The record's event list layout has not
-    been seen (only its summary and player list), so this is a best guess: any record entry that names
-    one of our cards and mentions a play counts, unless it belongs to the other player."""
-    relics = spells = gear = 0
-
-    def walk(node):
-        nonlocal relics, spells, gear
-        if isinstance(node, list):
-            for item in node:
-                walk(item)
-        elif isinstance(node, dict):
-            texts = [str(v) for v in node.values() if isinstance(v, (str, int))]
-            cards = [v for v in node.values() if isinstance(v, str) and v in CARDS]
-            owner = " ".join(texts)
-            if cards and re.search("play", " ".join(node.keys()) + " " + owner, re.I) \
-                    and "PlayerB" not in owner and "DeckCards" not in node and "CharacterList" not in node:
-                kind = CARDS[cards[0]].get("CardType")
-                relics += kind == "Relic"
-                spells += kind in ("OffensiveSpell", "DefensiveSpell")
-                gear += kind == "OffensiveEquipment"
-            for value in node.values():
-                if isinstance(value, (list, dict)):
-                    walk(value)
-    walk(match)
-    return relics, spells, gear
+    """What the human player (PlayerA) did in a match record, read from its EventList (seen in a real
+    record, 2026-12-18): DropCard = a card played (basic attacks too, told apart by the card's type),
+    CharKnockedOut with PlayerType PlayerB = an enemy KO, CharHPChange on PlayerB's characters below zero =
+    damage done, above zero on PlayerA's characters after round 0 = health healed (round 0 is the
+    start-of-match bonus)."""
+    n = {"relics": 0, "spells": 0, "gear": 0, "cost5": 0, "kos": 0, "damage": 0, "healing": 0}
+    for event in match.get("EventList", []):
+        what, player = event.get("EventString"), event.get("PlayerType")
+        if what == "DropCard" and player == "PlayerA":
+            card = CARDS.get(event.get("CardDefId"), {})
+            kind = card.get("CardType")
+            n["relics"] += kind == "Relic"
+            n["spells"] += kind in ("OffensiveSpell", "DefensiveSpell")
+            n["gear"] += kind == "OffensiveEquipment"
+            n["cost5"] += kind != "BasicAttack" and card.get("GemCost") == 5
+        elif what == "CharKnockedOut" and player == "PlayerB":
+            n["kos"] += 1
+        elif what == "CharHPChange":
+            change = event.get("HPChange", 0)
+            if player == "PlayerB" and change < 0:
+                n["damage"] -= change
+            elif player == "PlayerA" and change > 0 and event.get("GlobalRoundNumber", 0) > 0:
+                n["healing"] += change
+    return n
 
 
 def record_match(state, blob):
-    """A finished battle (the PUT stats record): count the wins, relics and spells for the daily quests."""
+    """A finished battle (the PUT stats record): count the wins, plays, KOs, damage and healing for the daily quests."""
     try:
         match = json.loads(blob)
         summary = match.get("Summary", {})
@@ -1075,17 +1078,16 @@ def record_match(state, blob):
                 for c in p.get("CharacterList", [])]
     except (ValueError, AttributeError, TypeError):
         return
-    relics, spells, gear = count_plays(match)
-    print(f"match: won={won} team={team} relics={relics} spells={spells} gear={gear}")
+    n = count_plays(match)
+    print(f"match: won={won} team={team} {n}")
     if won:
         advance_quest(state, "wins")
         for element in {str(CHARACTERS.get(c, {}).get("element", "")).upper() for c in team}:
             advance_quest(state, f"wins_{element}")
         for character in set(team):
             advance_quest(state, f"charwins_{character}")
-    advance_quest(state, "relics", relics)
-    advance_quest(state, "spells", spells)
-    advance_quest(state, "gear", gear)
+    for quest, amount in n.items():
+        advance_quest(state, quest, amount)
 
 
 def advanced_training_quest(state):
