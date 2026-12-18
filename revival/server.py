@@ -835,8 +835,8 @@ BOOSTER_CARDS, BATTLE_PACK_CARDS = 8, 22   # the real pack sizes (two interviews
 BOOSTER_SLOTS = [("epic", "ultimate"), ("rare",), ("rare",)]
 FREE_PACK_CARDS = 3         # the free daily pack in a video: three cards, no Skylanders
 # The store's packs: item id -> (price in coins, cards inside). Prices are ours (the real ones were in dollars).
-PACKS = {"battlepack1": (300, BATTLE_PACK_CARDS), "battlepack2": (300, BATTLE_PACK_CARDS), "boosterpack": (500, BOOSTER_CARDS),
-         "10_battle_pack_1": (300, BATTLE_PACK_CARDS), "10_battle_pack_2": (300, BATTLE_PACK_CARDS)}
+PACKS = {"battlepack1": (850, BATTLE_PACK_CARDS), "battlepack2": (850, BATTLE_PACK_CARDS), "boosterpack": (500, BOOSTER_CARDS),
+         "10_battle_pack_1": (850, BATTLE_PACK_CARDS), "10_battle_pack_2": (850, BATTLE_PACK_CARDS)}
 FEATURED_COUNT = 3          # card slots on the store's first page; the game rejects any other number
 # The three featured slots, left to right: (rarity, price in coins). Two videos showed the same pattern:
 # common 5, common 25, rare 200 (Shield of Elements / Grape Shot / Prophetic Pick, then Anvilanche /
