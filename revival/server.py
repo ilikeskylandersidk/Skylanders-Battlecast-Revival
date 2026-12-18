@@ -54,7 +54,23 @@ QUESTS = {
     "story": (1, 150, "STORY TIME", "Win a story mission you have not beaten yet."),
     "spin": (1, 50, "SPIN TO WIN", "Spin the daily wheel."),
     "shop": (1, 50, "NEW CARDS", "Get a card or pack from the store."),
+    # The next ones are the real game's quests, read from videos and screenshots ("Get 3 wins" 500 coins,
+    # "Get 4 wins with any Skylander of AIR element" 80, "Get 5 wins with STORMBLADE" 100, "Play 7 relics" 70,
+    # "Play 50 spells": the coins of the last one are a guess). Which quests are drawn each day is a guess.
+    "wins": (3, 50, "WINS", "Get 3 wins"),     # 50 coins in a later screenshot (earlier notes said 500)
+    "relics": (7, 70, "PLAY RELICS", "Play 7 relics"),
+    "spells": (50, 60, "PLAY SPELLS", "Play 50 spells"),     # 60 coins in a screenshot
+    "gear": (10, 70, "PLAY GEAR", "Play 10 gear cards"),     # seen in a screenshot, 70 coins
 }
+QUEST_ELEMENTS = ("AIR", "EARTH", "FIRE", "LIFE", "MAGIC", "TECH", "UNDEAD", "WATER")
+for _element in QUEST_ELEMENTS:
+    QUESTS[f"wins_{_element}"] = (4, 80, "WINS", f"Get 4 wins with any Skylander of {_element} element")
+# "Get 5 wins with <Skylander>": one per Skylander, the text is filled in by game_strings().
+for _id, _character in CHARACTERS.items():
+    if str(_character.get("element", "")).upper() in QUEST_ELEMENTS:
+        QUESTS[f"charwins_{_id}"] = (5, 100, "CHARACTER WINS", "")
+# Kinds drawn from for the three daily quests (one variant is picked for the element and Skylander kinds).
+QUEST_KINDS = ["story", "spin", "shop", "wins", "relics", "spells", "gear", "wins_element", "charwins"]
 
 
 # Menu labels missing from the game's partial English file.
@@ -129,6 +145,9 @@ def game_strings():
     add_card_text(merged, title)
     add_card_names(merged)
     for quest, (_, _, name, task) in QUESTS.items():
+        if quest.startswith("charwins_"):
+            who = CHARACTERS[quest[len("charwins_"):]].get("characterlockey", "")
+            task = "Get 5 wins with " + str(merged.get(who) or title(who.removesuffix("_name"))).upper()
         merged[f"quest_{quest}_title"], merged[f"quest_{quest}_desc"] = name, task
     merged["quest_advanced_training_title"] = "ADVANCED TRAINING"
     merged["quest_advanced_training_desc"] = "Complete Advanced Training"
@@ -617,8 +636,29 @@ def basic_training_done(state):
 
 
 def day_quests(state):
-    """The daily quests on offer today: all of QUESTS, except the story quest on the first day."""
-    return {q: v for q, v in QUESTS.items() if not (q == "story" and first_day(state))}
+    """The three daily quests, drawn once per day (seeded by the date): a random three of the kinds in
+    QUEST_KINDS, with a random element or an owned Skylander for the kinds that need one. The story quest is
+    not offered on the first day (see first_day()). A set drawn before a day roll-over is kept all day."""
+    quests = state.setdefault("quests", {})
+    today = date.today().isoformat()
+    if quests.get("date") != today:
+        quests.clear()
+        quests.update({"date": today, "done": {}})
+    if "set" not in quests:
+        rng = random.Random(today + str(state.get("first_day", "")))
+        kinds = [k for k in QUEST_KINDS if not (k == "story" and first_day(state))]
+        owned = sorted(i for i in CHARACTERS if f"charwins_{i}" in QUESTS and owns_character(state, i))
+        if not owned:
+            kinds = [k for k in kinds if k != "charwins"]
+        chosen = []
+        for kind in rng.sample(kinds, min(3, len(kinds))):
+            if kind == "wins_element":
+                kind = "wins_" + rng.choice(QUEST_ELEMENTS)
+            elif kind == "charwins":
+                kind = "charwins_" + rng.choice(owned)
+            chosen.append(kind)
+        quests["set"] = chosen
+    return {q: QUESTS[q] for q in quests["set"] if q in QUESTS}
 
 
 def star_coins(mission_id, before, after):
@@ -700,11 +740,11 @@ WHEEL_SLOTS = [("COIN", 50), ("PACK", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0)
 # are the ticket colours: grey common, blue rare, purple epic, gold ultimate. The game has these prize types
 # (CARD_COMMON, CARD_RARE, CARD_EPIC, CARD_ULTIMATE, also _SILVER and _GOLD). What the "10" crest means is unknown
 # (maybe a level 10 card); here every card slot gives one card of that rarity at level 1. Order is a guess.
-# Order as in a second video frame, clockwise from the gold card (the wheel draws its slots in this order; which
-# slot the game puts first is a guess): gold, grey "10", grey, blue "10", blue, grey "10", grey "10", purple, blue,
-# Battlecast pack. In that video the pack slot gave a fan of cards with a Skylander card among them.
-SUPER_WHEEL_SLOTS = [("CARD_ULTIMATE", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_RARE", 0), ("CARD_RARE", 0),
-                     ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_EPIC", 0), ("CARD_RARE", 0), ("PACK", 0)]
+# Order as in a clearer screenshot (2026-12-18), clockwise from the gold card (the wheel draws its slots in this order; which
+# slot the game puts first is a guess): gold, grey, grey "10", blue, Battlecast pack, grey "10", grey "10", blue, blue "10",
+# purple. In an earlier video the pack slot gave a fan of cards with a Skylander card among them.
+SUPER_WHEEL_SLOTS = [("CARD_ULTIMATE", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_RARE", 0), ("PACK", 0),
+                     ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_RARE", 0), ("CARD_RARE", 0), ("CARD_EPIC", 0)]
 
 
 def midnight():
@@ -847,8 +887,8 @@ BOOSTER_CARDS, BATTLE_PACK_CARDS = 8, 22   # the real pack sizes (two interviews
 BOOSTER_SLOTS = [("epic", "ultimate"), ("rare",), ("rare",)]
 FREE_PACK_CARDS = 3         # the free daily pack in a video: three cards, no Skylanders
 # The store's packs: item id -> (price in coins, cards inside). Prices are ours (the real ones were in dollars).
-PACKS = {"battlepack1": (850, BATTLE_PACK_CARDS), "battlepack2": (850, BATTLE_PACK_CARDS), "boosterpack": (500, BOOSTER_CARDS),
-         "10_battle_pack_1": (850, BATTLE_PACK_CARDS), "10_battle_pack_2": (850, BATTLE_PACK_CARDS)}
+PACKS = {"battlepack1": (1400, BATTLE_PACK_CARDS), "battlepack2": (1400, BATTLE_PACK_CARDS), "boosterpack": (500, BOOSTER_CARDS),
+         "10_battle_pack_1": (1400, BATTLE_PACK_CARDS), "10_battle_pack_2": (1400, BATTLE_PACK_CARDS)}
 FEATURED_COUNT = 3          # card slots on the store's first page; the game rejects any other number
 # The three featured slots, left to right: (rarity, price in coins). Two videos showed the same pattern:
 # common 5, common 25, rare 200 (Shield of Elements / Grape Shot / Prophetic Pick, then Anvilanche /
@@ -861,7 +901,7 @@ assert len(FEATURED_SLOTS) == FEATURED_COUNT
 # when the collection reaches some size); here it is a date-seeded chance per day. The epic's price for a
 # card you do not own is not known either: EPIC_SLOT_PRICE is a guess.
 EPIC_SLOT_CHANCE = 0.05
-EPIC_SLOT_PRICE = 400
+EPIC_SLOT_PRICE = 750
 
 
 def featured_slots_today():
@@ -957,8 +997,9 @@ def claim_free_pack(state):
 
 def buy_featured(state, card):
     price = featured_price(card)
-    if card not in featured_today() or card in bought_today(state) or state["coins"] < price:
-        return {}
+    if card not in featured_today() or card in bought_today(state) or state["coins"] < price \
+            or state.get("levels", {}).get(card, 1) >= MAX_LEVEL and card_copies(state, card) > 0:
+        return {}       # a level 10 card cannot be bought again (the store shows "UNAVAILABLE")
     bought_today(state).append(card)
     details = {"cards": []}
     reply = purchase(state, price, [card], details)
@@ -974,15 +1015,15 @@ def quests_today(state):
     return quests["done"]
 
 
-def advance_quest(state, quest):
-    """Count one step; on reaching the goal pay the coins and leave a reward notice."""
-    done = quests_today(state)
+def advance_quest(state, quest, amount=1):
+    """Count steps; on reaching the goal pay the coins and leave a reward notice."""
     if quest not in day_quests(state):
         return
+    done = quests_today(state)
     goal, coins = QUESTS[quest][:2]
-    if done.get(quest, 0) >= goal:
+    if amount < 1 or done.get(quest, 0) >= goal:
         return
-    done[quest] = done.get(quest, 0) + 1
+    done[quest] = min(goal, done.get(quest, 0) + amount)
     # The game only reloads quest progress from a notice like this.
     state.setdefault("locker", {})[str(uuid.uuid4())] = {
         "type": "QUEST", "createTime": int(time.time()),
@@ -994,6 +1035,57 @@ def advance_quest(state, quest):
             "type": "REWARD", "createTime": int(time.time()),
             "details": {"gold": [{"goldAmount": coins, "reason": "QUEST COMPLETE"}]},
         }
+
+
+def count_plays(match):
+    """(relics, spells, gear) the human player played in a match record. The record's event list layout has not
+    been seen (only its summary and player list), so this is a best guess: any record entry that names
+    one of our cards and mentions a play counts, unless it belongs to the other player."""
+    relics = spells = gear = 0
+
+    def walk(node):
+        nonlocal relics, spells, gear
+        if isinstance(node, list):
+            for item in node:
+                walk(item)
+        elif isinstance(node, dict):
+            texts = [str(v) for v in node.values() if isinstance(v, (str, int))]
+            cards = [v for v in node.values() if isinstance(v, str) and v in CARDS]
+            owner = " ".join(texts)
+            if cards and re.search("play", " ".join(node.keys()) + " " + owner, re.I) \
+                    and "PlayerB" not in owner and "DeckCards" not in node and "CharacterList" not in node:
+                kind = CARDS[cards[0]].get("CardType")
+                relics += kind == "Relic"
+                spells += kind in ("OffensiveSpell", "DefensiveSpell")
+                gear += kind == "OffensiveEquipment"
+            for value in node.values():
+                if isinstance(value, (list, dict)):
+                    walk(value)
+    walk(match)
+    return relics, spells, gear
+
+
+def record_match(state, blob):
+    """A finished battle (the PUT stats record): count the wins, relics and spells for the daily quests."""
+    try:
+        match = json.loads(blob)
+        summary = match.get("Summary", {})
+        won = summary.get("WinningPlayerType") == "PlayerA"
+        team = [c.get("CharDefId") for p in match.get("PlayerList", []) if p.get("PlayerType") == "PlayerA"
+                for c in p.get("CharacterList", [])]
+    except (ValueError, AttributeError, TypeError):
+        return
+    relics, spells, gear = count_plays(match)
+    print(f"match: won={won} team={team} relics={relics} spells={spells} gear={gear}")
+    if won:
+        advance_quest(state, "wins")
+        for element in {str(CHARACTERS.get(c, {}).get("element", "")).upper() for c in team}:
+            advance_quest(state, f"wins_{element}")
+        for character in set(team):
+            advance_quest(state, f"charwins_{character}")
+    advance_quest(state, "relics", relics)
+    advance_quest(state, "spells", spells)
+    advance_quest(state, "gear", gear)
 
 
 def advanced_training_quest(state):
@@ -1195,7 +1287,9 @@ def route(method, key, rest, body, state):
         sold = bought_today(state)
         return {"expiryTime": midnight(), "featuredCards": [
             {"defId": c, "cardVariant": "None", "price": featured_price(c),
-             "purchaseAllowed": c not in sold} for c in featured_today()]}
+             "purchaseAllowed": c not in sold and not (card_copies(state, c) > 0
+                                                       and state.get("levels", {}).get(c, 1) >= MAX_LEVEL)}
+            for c in featured_today()]}
     if key == "commerce" and method != "GET" and rest.startswith("sku/featuredcards/"):
         return buy_featured(state, rest.rpartition("/")[2])
     if key == "commerce" and method != "GET" and rest.partition("/")[2] in PACKS:
@@ -1234,6 +1328,7 @@ def route(method, key, rest, body, state):
         if method == "PUT" and isinstance(body, dict) and body.get("matchblob"):
             # Kept only to see what a match record holds (to count spells and relics for quests).
             (HERE / "last_match.json").write_text(str(body["matchblob"]), encoding="utf-8")
+            record_match(state, body["matchblob"])
         return {"id": "local"}
     return None
 
