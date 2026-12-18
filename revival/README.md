@@ -159,6 +159,8 @@ Scanning a new epic card fills one fifth of the ticket meter and an ultimate car
 
 **Known difference from the original: the meter's fill animation is missing.** The progress does count and the tube shows it correctly after you leave and re-enter the scan screen (or open the store), but the tube does not animate while the card is being added. The server sends the game a `goldenpoints` reward in the locker (previous and new progress, ticket earned, next ticket); the game removes it without playing the animation, so the layout it expects is unknown. Redeeming a ticket for a card is not tested yet.
 
+**You do not need physical cards to scan.** The scanner recognises a card's artwork, so a picture of the card works just as well as the real card: hold up a phone or screen showing it, or a printout (a screen's serial notches cannot be read, which `ALLOW_REPEAT_SCANS = True` allows for). This also means cards that were never printed still work, as long as the game has a scan target for them (`artargets` in `gamedata.json`: 247 of the 309 collectable cards have one). The game's data does not say which cards were really printed; for example Atlas of Ages (ultimate) has a target although we do not know that it was ever printed.
+
 ## If it gets stuck
 
 Stuck on the VICTORY screen with `GET /api/stats/status/local` repeating in `requests.log` every few seconds: the game wants the field `result` in that reply (GetMatchRecordStatusResponse, read from the game's code): 0 means "not ready yet, ask again", 1 or 2 lets it go on. The server answers `{"result": 1, ...}`. Before, the field was missing, which counts as 0. Restart the game to leave a screen that is stuck this way; the win itself was already saved.
