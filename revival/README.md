@@ -153,6 +153,12 @@ without testing.
 | `patch_apk.py` | Rebuilds the patched APK from the original (needs a Java JDK, or Git's openssl once `signing.keystore` exists) |
 | `signing.keystore` | Keep it, so rebuilt APKs install over the old one |
 
+## Magic ticket meter (scanning)
+
+Scanning a new epic card fills one fifth of the ticket meter and an ultimate card one third (`SCAN_POINTS`, `TICKET_METER` in `server.py`; both are guesses, the meter is sent to the game as a fraction from 0 to 1). A full meter earns a ticket.
+
+**Known difference from the original: the meter's fill animation is missing.** The progress does count and the tube shows it correctly after you leave and re-enter the scan screen (or open the store), but the tube does not animate while the card is being added. The server sends the game a `goldenpoints` reward in the locker (previous and new progress, ticket earned, next ticket); the game removes it without playing the animation, so the layout it expects is unknown. Redeeming a ticket for a card is not tested yet.
+
 ## If it gets stuck
 
 Stuck on the VICTORY screen with `GET /api/stats/status/local` repeating in `requests.log` every few seconds: the game wants the field `result` in that reply (GetMatchRecordStatusResponse, read from the game's code): 0 means "not ready yet, ask again", 1 or 2 lets it go on. The server answers `{"result": 1, ...}`. Before, the field was missing, which counts as 0. Restart the game to leave a screen that is stuck this way; the win itself was already saved.

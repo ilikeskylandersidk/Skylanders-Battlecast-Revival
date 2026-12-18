@@ -342,7 +342,8 @@ LEVEL_PRICE = {"common": 100, "rare": 150, "epic": 200, "ultimate": 400}
 # coins; each full meter gives one ticket. A ticket unlocks or levels any card of its rarity or
 # lower. ALL NUMBERS BELOW ARE GUESSES: the videos only showed that ultimate gives more than epic.
 RARITIES = ["common", "rare", "epic", "ultimate"]
-TICKET_METER = 100                  # points for one ticket (the game may show this as a percentage)
+METER_AS_FRACTION = True            # False: send raw points (the tube showed full at 10)
+TICKET_METER = 300                  # points for one ticket (the game may show this as a percentage)
 # True: any scan counts, even the same printed card again or one whose serial the camera could not
 # read: a new card unlocks, one you own gains a level. False: each printed card (serial) counts once.
 ALLOW_REPEAT_SCANS = True
@@ -354,7 +355,11 @@ ALLOW_REPEAT_SCANS = True
 SCAN_REGISTERED_STATUS = 2
 SCAN_STATUS_AS_TEXT = True
 SCAN_STATUS_NAMES = {0: "OWNED", 1: "CLAIMED", 2: "AVAILABLE", 3: "OWNEDTENCOPIES"}
-SCAN_POINTS = {"epic": 10, "ultimate": 25}     # points for scanning a new physical card of that rarity
+SCAN_POINTS = {"epic": 60, "ultimate": 100}    # points for scanning a new physical card: an epic fills a little, an ultimate the whole meter (a user's guess)
+# The game's GoldenPointReward (read from its code): previousProgress, newProgress, ticketEarned, ticketReward,
+# nextTicket. It is sent as a locker reward, under details "goldenpoints", to animate the meter filling.
+# Its exact layout (a list like "gold" or one object) is unverified: flip GOLDEN_POINTS_AS_LIST if it fails.
+GOLDEN_POINTS_AS_LIST = True
 COIN_PURCHASE_POINTS = 10           # per coin purchase; unused, since real-money purchases are blocked
 FIRST_NEXT_TICKET = "ultimate"      # the scan screen's meter was headed ULTIMATE in a video
 NEW_EXPIRY_SECONDS = 3 * 3600       # see mark_new()
@@ -388,9 +393,14 @@ def tickets(state):
     return state.setdefault("tickets", {r: 0 for r in RARITIES})
 
 
+def meter_fraction(points):
+    """The meter as the game seems to read it: 0 to 1 (sent as 10 points it showed the tube completely full)."""
+    return round(points / TICKET_METER, 3) if METER_AS_FRACTION else points
+
+
 def ticket_inventory(state):
     return {"playerId": "local", "nextTicket": state.get("next_ticket", FIRST_NEXT_TICKET),
-            "goldenPointsProgress": state.get("ticket_points", 0),
+            "goldenPointsProgress": meter_fraction(state.get("ticket_points", 0)),
             **{f"{r}Tickets": n for r, n in tickets(state).items()}}
 
 
@@ -510,7 +520,16 @@ def scan_card(state, action, body):
         else:
             unlock(state, def_id)
         level = state.get("levels", {}).get(def_id, 1)
-        add_ticket_points(state, SCAN_POINTS.get(rarity_of(def_id), 0))
+        points = SCAN_POINTS.get(rarity_of(def_id), 0)
+        if points:
+            before, owned_before = state.get("ticket_points", 0), dict(tickets(state))
+            add_ticket_points(state, points)
+            earned = [r for r, n in tickets(state).items() if n > owned_before.get(r, 0)]
+            fill = {"previousProgress": meter_fraction(before), "newProgress": meter_fraction(state.get("ticket_points", 0)),
+                    "ticketEarned": bool(earned), "ticketReward": earned[0] if earned else "",
+                    "nextTicket": state.get("next_ticket", FIRST_NEXT_TICKET)}
+            state.setdefault("locker", {})[str(uuid.uuid4())] = reward(
+                {"goldenpoints": [fill] if GOLDEN_POINTS_AS_LIST else fill})
     if registered:
         status = SCAN_REGISTERED_STATUS
     # RegisterCardResponse reads its status from the JSON key "checkCardStatus" (found in the game's
@@ -745,17 +764,24 @@ def grant_cards(state, cards):
 SKYLANDER_CHANCE = 0.12
 
 
-def open_pack(state, count, skylanders=True, one_new_skylander=False):
+def open_pack(state, count, skylanders=True, one_new_skylander=False, slots=None):
     """Draw `count` different cards (some may be Skylanders), give them to the player and return the
     reward details to show. Skylanders are shown as "character" entries (the layout is unverified).
-    one_new_skylander: the last card is a Skylander the player does not own yet (the Advanced Training pack)."""
+    one_new_skylander: the last card is a Skylander the player does not own yet (the Advanced Training pack).
+    slots: guaranteed cards, each a tuple of allowed rarities (the Booster Pack: one epic or ultimate, two
+    rare); they come first, the remaining slots are random."""
     pool = shop_cards()
     heroes = [i for i, c in CHARACTERS.items() if c.get("IsPlayable")]
     entries, cards = [], []
     if one_new_skylander:
         skylanders, count = False, count - 1
-    for _ in range(count):
-        if skylanders and random.random() < SKYLANDER_CHANCE:
+    for number in range(count):
+        if slots and number < len(slots):
+            allowed = [c for c in pool if rarity_of(c) in slots[number] and c not in cards]
+            card = random.choice(allowed or [c for c in pool if c not in cards])
+            cards.append(card)
+            entries.append({"card": card_instance(card)})
+        elif skylanders and random.random() < SKYLANDER_CHANCE:
             hero = random.choice(heroes)
             if owns_character(state, hero):
                 if state.get("levels", {}).get(hero, 1) < MAX_LEVEL:
@@ -804,9 +830,12 @@ def spin(state, name):
 
 
 BOOSTER_CARDS, BATTLE_PACK_CARDS = 8, 22   # the real pack sizes (two interviews); the cards are random here
+# The Booster Pack's guaranteed cards, from the store screen of the real game: "One Epic or Ultimate in
+# every pack", "2 Rare Cards", 8 cards in all, 500 coins. "Chance for Silver and Gold versions" is not made.
+BOOSTER_SLOTS = [("epic", "ultimate"), ("rare",), ("rare",)]
 FREE_PACK_CARDS = 3         # the free daily pack in a video: three cards, no Skylanders
 # The store's packs: item id -> (price in coins, cards inside). Prices are ours (the real ones were in dollars).
-PACKS = {"battlepack1": (300, BATTLE_PACK_CARDS), "battlepack2": (300, BATTLE_PACK_CARDS), "boosterpack": (100, BOOSTER_CARDS),
+PACKS = {"battlepack1": (300, BATTLE_PACK_CARDS), "battlepack2": (300, BATTLE_PACK_CARDS), "boosterpack": (500, BOOSTER_CARDS),
          "10_battle_pack_1": (300, BATTLE_PACK_CARDS), "10_battle_pack_2": (300, BATTLE_PACK_CARDS)}
 FEATURED_COUNT = 3          # card slots on the store's first page; the game rejects any other number
 # The three featured slots, left to right: (rarity, price in coins). Two videos showed the same pattern:
@@ -864,7 +893,8 @@ def buy_pack(state, item):
     if state["coins"] < price:
         return {}
     # Shown one card at a time: the game's own pack-opening animation never finishes here.
-    return purchase(state, price, [], open_pack(state, count))
+    slots = BOOSTER_SLOTS if item == "boosterpack" else None
+    return purchase(state, price, [], open_pack(state, count, slots=slots))
 
 
 def free_pack_available(state):
@@ -1176,6 +1206,9 @@ def route(method, key, rest, body, state):
             # which is what the missing field gave: the game polled forever), 1 and 2 let it go on to
             # the rewards. The other names are old guesses and are ignored.
             return {"result": 1, "id": "local", "matchid": "local", "status": "Complete"}
+        if method == "PUT" and isinstance(body, dict) and body.get("matchblob"):
+            # Kept only to see what a match record holds (to count spells and relics for quests).
+            (HERE / "last_match.json").write_text(str(body["matchblob"]), encoding="utf-8")
         return {"id": "local"}
     return None
 
