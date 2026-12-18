@@ -169,7 +169,7 @@
  },
  "https://skylanderscharacterlist.com/crystalline-crust-spell/": {
   "title": "Crystalline Crust (Spell)",
-  "text": "Give Flashwing +50 max health. If you have seven of more crystals, give her +50 power."
+  "text": "Give Flashwing +50 max health. If you have seven or more crystals, give her +50 power."
  },
  "https://skylanderscharacterlist.com/drop-the-hammer-spell/": {
   "title": "Drop the Hammer (Spell)",
@@ -405,7 +405,7 @@
  },
  "https://skylanderscharacterlist.com/all-you-can-eat-spell/": {
   "title": "All You Can Eat (Spell)",
-  "text": "Retore 60 health to each ally. Give +40 power to each ally at max health."
+  "text": "Restore 60 health to each ally. Give +40 power to each ally at max health."
  },
  "https://skylanderscharacterlist.com/back-to-your-roots-spell/": {
   "title": "Back to Your Roots (Spell)",
@@ -801,7 +801,7 @@
  },
  "https://skylanderscharacterlist.com/disco-brawl-spell/": {
   "title": "Disco Brawl (Spell)",
-  "text": "Slice the healthiest enemy character for 30 damage. Repeat this twice. Swap in the last enemy damage this way."
+  "text": "Slice the healthiest enemy character for 30 damage. Repeat this twice. Swap in the last enemy damaged this way."
  },
  "https://skylanderscharacterlist.com/foreboding-curse-spell/": {
   "title": "Foreboding Curse (Spell)",
