@@ -761,6 +761,10 @@ def midnight():
 # timers at the same 11h 30min (the pack after claiming it, the wheel with its spin still waiting), so
 # the 12 hours are a guess from that; the featured cards, quests and the wheel's day streak stay on local days.
 COOLDOWN_SECONDS = 12 * 3600
+# While the free spin is waiting for its timer, the wheel can still be spun for coins (seen in a screenshot
+# of the real game: 50 coins; the user also played it). Only the timer brings the free spin back. Whether the
+# real price went up after each paid spin is unknown; here it stays 50.
+PAID_SPIN_PRICE = 50
 
 
 def wheel_today(state):
@@ -776,14 +780,19 @@ def wheel_today(state):
 
 def wheel_status(state):
     wheel = wheel_today(state)
-    used = time.time() < wheel.get("next", 0)       # one free spin, then nothing for COOLDOWN_SECONDS
+    used = time.time() < wheel.get("next", 0)       # one free spin, then paid spins until COOLDOWN_SECONDS pass
     later = int(wheel.get("next", 0)) if used else int(time.time()) + COOLDOWN_SECONDS
     return {
-        "canSpinWheel": not used, "freeSpinTaken": used,
+        "canSpinWheel": True, "freeSpinTaken": used,
         "hasSuperSpin": wheel["day"] == 4 and not used,
-        "consecutiveSpin": wheel["day"] + used, "nextSpinPrice": 0,
+        "consecutiveSpin": wheel["day"] + used, "nextSpinPrice": spin_price(state),
         "nextSpinAvailable": later, "alertTime": later,
     }
+
+
+def spin_price(state):
+    """0 while the free spin is waiting, else PAID_SPIN_PRICE coins."""
+    return PAID_SPIN_PRICE if time.time() < wheel_today(state).get("next", 0) else 0
 
 
 def wheel_prizes(name):
@@ -862,13 +871,18 @@ def open_pack(state, count, skylanders=True, one_new_skylander=False, slots=None
 
 def spin(state, name):
     wheel = wheel_today(state)
-    if time.time() < wheel.get("next", 0):
-        return {}
+    price = spin_price(state)
+    if price:      # a paid spin: the normal wheel, the free spin's timer is left alone
+        if state["coins"] < price:
+            return {}
+        state["coins"] -= price
+        name = "wheel"
+    else:
+        wheel["next"] = int(time.time()) + COOLDOWN_SECONDS
     slots = wheel_prizes(name)
     index = random.randrange(len(slots))
     kind, coins = slots[index]
     wheel["spins"] = 1
-    wheel["next"] = int(time.time()) + COOLDOWN_SECONDS
     advance_quest(state, "spin")
     if kind == "COIN":
         state["coins"] += coins
@@ -1300,7 +1314,7 @@ def route(method, key, rest, body, state):
         name = rest.partition("/")[2]
         if method != "GET":
             return spin(state, name)
-        return {"price": 0, "rewards": [{"prizeType": kind, "coinValue": coins, "value": coins}
+        return {"price": spin_price(state), "rewards": [{"prizeType": kind, "coinValue": coins, "value": coins}
                                         for kind, coins in wheel_prizes(name)]}
     if key == "quests":
         return {"questlist": quest_list(state)}
