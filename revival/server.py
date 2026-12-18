@@ -903,7 +903,7 @@ BOOSTER_CARDS, BATTLE_PACK_CARDS = 8, 22   # the real pack sizes (two interviews
 # The Booster Pack's guaranteed cards, from the store screen of the real game: "One Epic or Ultimate in
 # every pack", "2 Rare Cards", 8 cards in all, 500 coins. "Chance for Silver and Gold versions" is not made.
 BOOSTER_SLOTS = [("epic", "ultimate"), ("rare",), ("rare",)]
-FREE_PACK_CARDS = 3         # the free daily pack in a video: three cards, no Skylanders
+FREE_PACK_CARDS = 3         # the free daily pack: three random cards, any of which can be a Skylander
 # The store's packs: item id -> (price in coins, cards inside). Prices are ours (the real ones were in dollars).
 PACKS = {"battlepack1": (1400, BATTLE_PACK_CARDS), "battlepack2": (1400, BATTLE_PACK_CARDS), "boosterpack": (500, BOOSTER_CARDS),
          "10_battle_pack_1": (1400, BATTLE_PACK_CARDS), "10_battle_pack_2": (1400, BATTLE_PACK_CARDS)}
@@ -999,7 +999,7 @@ def claim_free_pack(state):
     if not free_pack_available(state):
         return {}
     state["free_pack_at"] = time.time()
-    details = open_pack(state, FREE_PACK_CARDS, False)
+    details = open_pack(state, FREE_PACK_CARDS, True)
     reward_id = str(uuid.uuid4())
     # The game's code has CallReceiveFreePackCards, then OnFreePackLockerFinished: the cards probably reach
     # the screen through the locker, and the reply probably carries the next free-pack status (the first
