@@ -60,25 +60,6 @@ The game's own SCAN screen works if you bring your own Vuforia licence key (the 
 canceled). You start with a small starter set of Skylanders and cards; scanning a Skylander card
 unlocks that Skylander, and each new printed spell or item card adds one copy (up to ten).
 
-1. Save your Vuforia licence key as `revival\vuforia_key.txt`. It never leaves your PC.
-2. Build the scan version: `py -I revival\patch_apk.py Skylanders-Battlecast-v1-4-1187.apk --scan`
-   (writes `Battlecast-scan.apk`).
-3. Start with `Play Battlecast.bat`. When both files exist, it installs that version and puts your
-   key into the scan screen. Otherwise SCAN stays off.
-4. BlueStacks mirrors its camera picture by default, and no card matches then. Close BlueStacks and
-   in `C:\ProgramData\BlueStacks_nxt\bluestacks.conf` set `camera_backend="ffmpeg"` and
-   `camera_device="<your camera's name>"` for your instance.
-
-Repeat scans: `ALLOW_REPEAT_SCANS` in `revival\server.py` is `True` here, so any scan counts: the
-same printed card again, or a card whose edge the camera could not read, unlocks it or raises its
-level. Set it to `False` if you want each real printed card to count only once.
-Playing the new-Skylander tunnel animation needs the server's `device_quality` to be `hq` (it is), and
-the **Quick Mode** switch on the scan screen set to off; Quick Mode skips the tunnel.
-
-The camera can take about 10 seconds to start after you press SCAN. Without a key,
-`http://127.0.0.1:8080/scan` (while the game runs) reads a card's printed name from a webcam
-instead and adds a copy.
-
 #### Getting a Vuforia key
 
 Vuforia is the augmented-reality library the game uses to recognise the card pictures. You need a
@@ -97,6 +78,27 @@ free licence key of your own:
 The portal's menus change from time to time, so the names above may differ a little. Whether every
 newly issued development key works with the (old) Vuforia version inside the game has not been
 tested here.
+
+Then:
+
+1. Save your Vuforia licence key as `revival\vuforia_key.txt`. It never leaves your PC.
+2. Build the scan version: `py -I revival\patch_apk.py Skylanders-Battlecast-v1-4-1187.apk --scan`
+   (writes `Battlecast-scan.apk`).
+3. Start with `Play Battlecast.bat`. When both files exist, it installs that version and puts your
+   key into the scan screen. Otherwise SCAN stays off.
+4. BlueStacks mirrors its camera picture by default, and no card matches then. Close BlueStacks and
+   in `C:\ProgramData\BlueStacks_nxt\bluestacks.conf` set `camera_backend="ffmpeg"` and
+   `camera_device="<your camera's name>"` for your instance.
+
+Repeat scans: `ALLOW_REPEAT_SCANS` in `revival\server.py` is `True` here, so any scan counts: the
+same printed card again, or a card whose edge the camera could not read, unlocks it or raises its
+level. Set it to `False` if you want each real printed card to count only once.
+Playing the new-Skylander tunnel animation needs the server's `device_quality` to be `hq` (it is), and
+the **Quick Mode** switch on the scan screen set to off; Quick Mode skips the tunnel.
+
+The camera can take about 10 seconds to start after you press SCAN. Without a key,
+`http://127.0.0.1:8080/scan` (while the game runs) reads a card's printed name from a webcam
+instead and adds a copy.
 
 ### Levelling up
 
