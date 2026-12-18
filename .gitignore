@@ -1,6 +1,7 @@
 # Game files (large, not ours to share)
 *.apk
 *.obb
+*.ipa
 com.activision.skylanders.battlecast.sl/
 
 # This PC only: progress, logs, signing key
