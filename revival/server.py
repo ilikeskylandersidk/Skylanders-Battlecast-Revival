@@ -644,6 +644,12 @@ def mission_deck(state, body):
             card_ids = [c["CardDefId"] for c in deck["DeckCards"]]
         else:
             card_ids = autofill_deck(state, wanted) if body.get("autofill") else story_deck(state, wanted)
+            counts = {}
+            for i in card_ids:
+                element = str(CARDS.get(i, {}).get("Element"))
+                counts[element] = counts.get(element, 0) + 1
+            with LOG.open("a", encoding="utf-8") as log:
+                log.write(f"{time.strftime('%F %T')} DECK built for the team, cards by element: {counts}\n")
     return {
         "cards": [xp_info(i, 1, state) for i in card_ids],
         "characters": [xp_info(i, 1, state) for i in wanted],
