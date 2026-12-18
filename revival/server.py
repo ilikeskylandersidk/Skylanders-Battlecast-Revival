@@ -355,7 +355,7 @@ ALLOW_REPEAT_SCANS = True
 SCAN_REGISTERED_STATUS = 2
 SCAN_STATUS_AS_TEXT = True
 SCAN_STATUS_NAMES = {0: "OWNED", 1: "CLAIMED", 2: "AVAILABLE", 3: "OWNEDTENCOPIES"}
-SCAN_POINTS = {"epic": 100, "ultimate": 150}    # points for scanning a new physical card: an epic fills a little, an ultimate the whole meter (a user's guess)
+SCAN_POINTS = {"epic": 75, "ultimate": 150}    # points for scanning a new physical card: an epic fills a little, an ultimate the whole meter (a user's guess)
 # The game's GoldenPointReward (read from its code): previousProgress, newProgress, ticketEarned, ticketReward,
 # nextTicket. It is sent as a locker reward, under details "goldenpoints", to animate the meter filling.
 # Its exact layout (a list like "gold" or one object) is unverified: flip GOLDEN_POINTS_AS_LIST if it fails.
