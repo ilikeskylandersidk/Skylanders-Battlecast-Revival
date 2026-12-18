@@ -1,0 +1,136 @@
+**THIS PROJECT WAS FULLY MADE BY CLAUDE AI**
+
+<!-- gallery: scroll sideways -->
+<table>
+  <tr>
+    <td align="center"><img src="images/map.webp" width="640" alt="Island map"><br><b>Island map</b></td>
+    <td align="center"><img src="images/store.webp" width="640" alt="Store"><br><b>Store</b></td>
+    <td align="center"><img src="images/quests.webp" width="640" alt="Daily quests"><br><b>Daily quests</b></td>
+  </tr>
+</table>
+
+# Battlecast single-player revival
+
+A stand-in server and patcher that lets Skylanders Battlecast (version 1.4.1187) run
+single-player in BlueStacks 5, after its official servers were shut down.
+
+This is a fan project, not affiliated with or endorsed by Activision. Skylanders and Battlecast
+belong to their owners. **No game files are included.** You need your own copy of the game.
+
+## What you need
+
+- Windows with BlueStacks 5 in its default folder. A 32-bit Android 7 (Nougat) instance is
+  preferred.
+- Python 3 from python.org, including the "py launcher" option.
+- A Java JDK (used once, to sign the patched APK).
+- The game's APK and its OBB file.
+
+## Set up
+
+1. Put your files like this, next to the `revival` folder:
+
+       Skylanders-Battlecast-v1-4-1187.apk
+       com.activision.skylanders.battlecast.sl\main.1187.com.activision.skylanders.battlecast.sl.obb
+       revival\
+
+2. In this folder, make the patched APK and read the game data:
+
+       py -I revival\patch_apk.py Skylanders-Battlecast-v1-4-1187.apk
+       py -I revival\extract_data.py Skylanders-Battlecast-v1-4-1187.apk com.activision.skylanders.battlecast.sl\main.1187.com.activision.skylanders.battlecast.sl.obb
+
+3. Optional: get card descriptions from a fan website. Without this, many cards have no
+   description.
+
+       py -I revival\fetch_card_text.py
+
+4. In BlueStacks, switch on Settings > Advanced > Android Debug Bridge, then close BlueStacks.
+5. Double-click `revival\Play Battlecast.bat`. The first run installs the game and takes a few
+   minutes.
+
+## What works
+
+Story missions, collection, decks, quests, the daily spin, a coin store, card scanning (needs
+your own Vuforia key, see below) and levelling up cards with coins. The patched game blocks
+real-money purchases. Versus, friends, golden tickets and achievements do not work. Mission
+briefings are blank.
+
+### Scanning real cards
+
+The game's own SCAN screen works if you bring your own Vuforia licence key (the built-in one was
+canceled). You start with a small starter set of Skylanders and cards; scanning a Skylander card
+unlocks that Skylander, and each new printed spell or item card adds one copy (up to ten).
+
+1. Save your Vuforia licence key as `revival\vuforia_key.txt`. It never leaves your PC.
+2. Build the scan version: `py -I revival\patch_apk.py Skylanders-Battlecast-v1-4-1187.apk --scan`
+   (writes `Battlecast-scan.apk`).
+3. Start with `Play Battlecast.bat`. When both files exist, it installs that version and puts your
+   key into the scan screen. Otherwise SCAN stays off.
+4. BlueStacks mirrors its camera picture by default, and no card matches then. Close BlueStacks and
+   in `C:\ProgramData\BlueStacks_nxt\bluestacks.conf` set `camera_backend="ffmpeg"` and
+   `camera_device="<your camera's name>"` for your instance.
+
+Repeat scans: `ALLOW_REPEAT_SCANS` in `revival\server.py` is `True` here, so any scan counts: the
+same printed card again, or a card whose edge the camera could not read, unlocks it or raises its
+level. Set it to `False` if you want each real printed card to count only once.
+Playing the new-Skylander tunnel animation needs the server's `device_quality` to be `hq` (it is), and
+the **Quick Mode** switch on the scan screen set to off; Quick Mode skips the tunnel.
+
+The camera can take about 10 seconds to start after you press SCAN. Without a key,
+`http://127.0.0.1:8080/scan` (while the game runs) reads a card's printed name from a webcam
+instead and adds a copy.
+
+#### Getting a Vuforia key
+
+Vuforia is the augmented-reality library the game uses to recognise the card pictures. You need a
+free licence key of your own:
+
+1. Make a free account on the Vuforia developer portal (search for "Vuforia Developer Portal").
+2. In the portal open **Develop → License Manager** and choose **Get Development Key**. Give it any
+   name and accept the terms. It costs nothing.
+3. Open the key you made and copy its **License Key**: one very long line of letters and digits
+   that starts with `A`. Paste it, on one line and with nothing else, into `revival\vuforia_key.txt`.
+   `set_vuforia_key.py` refuses anything shorter than 300 characters or not starting with `A`, so
+   a half-copied key is caught before the game starts.
+4. Do not post the key or commit it. `.gitignore` lists `revival/vuforia_key.txt` and the key only goes into a
+   file on your PC and BlueStacks.
+
+The portal's menus change from time to time, so the names above may differ a little. Whether every
+newly issued development key works with the (old) Vuforia version inside the game has not been
+tested here.
+
+### Levelling up
+
+LEVEL UP in the Collection costs coins, levels 1 to 10. The prices are best guesses, not the
+game's real values: edit `LEVEL_PRICE` and `MAX_LEVEL` in `revival\server.py` to change them.
+
+`effect_text.json` holds names and descriptions for villain cards and effects, worded by this
+project from what each one does. They are not the game's original text.
+
+### How the single-player game behaves
+
+Most numbers come from gameplay videos of the real game; anything marked "guess" is invented.
+
+- **Start:** 0 coins, 30 element-less cards, and 3 Skylanders: Trigger Happy, Spitfire and a random
+  third one (the videos showed Jet-Vac and Pop Fizz; the pool is a guess). Finishing the last tutorial
+  battle gives 500 coins and the Advanced Training pack of 8 cards, which ends with a fourth Skylander.
+- **Daily spin:** 10 slots (50 or 20 coins, single cards, three packs of 8). The order was read from a
+  screenshot. One free spin, then the next one 12 hours later (a guess; the 5th day in a row is a super
+  spin that only gives coins).
+- **Free pack:** 3 spell cards, then 12 hours until the next one (the interval is a guess, and the
+  reply format of this request is unconfirmed).
+- **Store (coins):** three featured cards a day, always a common for 5 coins, a common for 25 and a
+  rare for 200, new ones at local midnight (the real reset time is unknown). Booster packs of 8 cards
+  cost 100 and battle packs of 22 cost 300 (our prices; which cards come out is random).
+- **Duplicates:** a duplicate card or Skylander from a pack, the store or a scan levels it up (to 10).
+- **Quests:** the first-day quest "Complete Advanced Training" (it appears once basic training is done
+  and its reward is the pack above), plus spin the wheel (50 coins) and buy in the store (50 coins), and
+  from the second day on a "win a story mission" quest (150 coins, a guess). The videos also show a
+  "Get 3 wins" quest (500 coins) that is not in yet.
+- **Auto Fill:** with only the 30 starter cards it lists them all, one copy each, by cost and name. With
+  element cards the rule is a guess (10 element-less cards, 20 of the team's elements, in a fixed order).
+- **Card opening animations are not accurate:** the original shows a pack's cards in a row; here the cards appear one at a time as you tap (the free pack in the store shows nothing there and the cards show up on the main menu after you leave the store; the Advanced Training pack is also shown one card at a time). The animations differ, but every card and Skylander is still added to your collection and its levels and coins are right. The new-Skylander animation after a scan does play.
+
+## If it gets stuck
+
+Look at `launcher.log`, `server.log` and `requests.log` (lines marked `UNHANDLED` are requests
+the server does not answer yet) in the `revival` folder.
