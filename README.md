@@ -121,13 +121,21 @@ Most numbers come from gameplay videos of the real game; anything marked "guess"
 - **Free pack:** 3 spell cards, then 12 hours until the next one (the interval is a guess, and the
   reply format of this request is unconfirmed).
 - **Store (coins):** three featured cards a day, always a common for 5 coins, a common for 25 and a
-  rare for 200, new ones at local midnight (the real reset time is unknown). Booster packs of 8 cards
-  cost 100 and battle packs of 22 cost 300 (our prices; which cards come out is random).
+  rare for 200, new ones at local midnight (the real reset time is unknown). On about 1 day in 20
+  the third card is an epic for 750 coins (the price is from a screenshot, the chance is a guess).
+  A card you already own at level 10 cannot be bought (it shows "unavailable"). Booster packs of 8
+  cards cost 500 coins and battle packs of 22 cost 1400 (the real battle pack price, from a video;
+  which cards come out is random).
 - **Duplicates:** a duplicate card or Skylander from a pack, the store or a scan levels it up (to 10).
-- **Quests:** the first-day quest "Complete Advanced Training" (it appears once basic training is done
-  and its reward is the pack above), plus spin the wheel (50 coins) and buy in the store (50 coins), and
-  from the second day on a "win a story mission" quest (150 coins, a guess). The videos also show a
-  "Get 3 wins" quest (500 coins) that is not in yet.
+- **Quests:** three a day, drawn from a list: the first-day "Complete Advanced Training" (it appears
+  once basic training is done and its reward is the pack above), spin the wheel (50 coins), buy in
+  the store (50) and, from the second day on, "win a story mission" (150, a guess). The real game's
+  kinds are in too: Get 3 wins (50), Get 4 wins with a Skylander element (80), Get 5 wins with one
+  Skylander you own (100), Play 7 relics (70), Play 50 spells (60) and Play 10 gear cards (70).
+  We added KO 5 enemies (40), Do 3000 damage (50), Heal 1000 health (50) and Play 5 cards that cost
+  5 Energy (40); those four rewards are guesses. After each battle the server reads the game's match
+  record: wins count only when you win, and card plays, KOs, damage and healing count win or lose.
+  Checked in real Fire Realm battles on 2026-12-18. Details are in `revival\README.md`.
 - **Auto Fill:** with only the 30 starter cards it lists them all, one copy each, by cost and name. With
   element cards the rule is a guess (10 element-less cards, 20 of the team's elements, in a fixed order).
 - **Card opening animations are not accurate:** the original shows a pack's cards in a row; here the cards appear one at a time as you tap (the free pack in the store shows nothing there and the cards show up on the main menu after you leave the store; the Advanced Training pack is also shown one card at a time). The animations differ, but every card and Skylander is still added to your collection and its levels and coins are right. The new-Skylander animation after a scan does play.
