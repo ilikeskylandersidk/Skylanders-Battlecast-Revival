@@ -336,7 +336,7 @@ DECK_SIZE = 30
 NEUTRAL_SHARE = 10      # of those, how many are element-less cards (a guess)
 # Coins to level up once, the same at every level (gameplay videos: Spit Fire, common, 100 at
 # levels 1, 2 and 3; Jet-Vac, rare, 150 at level 1). Epic and ultimate are guesses.
-LEVEL_PRICE = {"common": 100, "rare": 150, "epic": 200, "ultimate": 400}
+LEVEL_PRICE = {"common": 100, "rare": 150, "epic": 200, "ultimate": 600}   # ultimate 600 seen in a video (Flashwing, level 2); the rest are guesses
 
 # Magic tickets. The meter fills from scanning physical epic or ultimate cards and from buying
 # coins; each full meter gives one ticket. A ticket unlocks or levels any card of its rarity or
@@ -695,7 +695,16 @@ def save_deck(state, deck_id, body):
 # The prize type names are the game's own.
 WHEEL_SLOTS = [("COIN", 50), ("PACK", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0),
                ("CARD_COMMON", 0), ("PACK", 0), ("PACK", 0), ("CARD_RARE", 0), ("COIN", 20)]
-WHEEL_PRIZES = [25, 50, 10, 100, 25, 75, 10, 50, 25, 200]   # the super wheel (not seen yet): coins only
+# The super spin (day 5) has 10 slots, seen in a video: four grey cards (three with the "10" level crest), three
+# blue cards (one with the crest), one purple card, one gold card and one pack with the Battlecast logo. The colours
+# are the ticket colours: grey common, blue rare, purple epic, gold ultimate. The game has these prize types
+# (CARD_COMMON, CARD_RARE, CARD_EPIC, CARD_ULTIMATE, also _SILVER and _GOLD). What the "10" crest means is unknown
+# (maybe a level 10 card); here every card slot gives one card of that rarity at level 1. Order is a guess.
+# Order as in a second video frame, clockwise from the gold card (the wheel draws its slots in this order; which
+# slot the game puts first is a guess): gold, grey "10", grey, blue "10", blue, grey "10", grey "10", purple, blue,
+# Battlecast pack. In that video the pack slot gave a fan of cards with a Skylander card among them.
+SUPER_WHEEL_SLOTS = [("CARD_ULTIMATE", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_RARE", 0), ("CARD_RARE", 0),
+                     ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_EPIC", 0), ("CARD_RARE", 0), ("PACK", 0)]
 
 
 def midnight():
@@ -736,7 +745,7 @@ def wheel_status(state):
 def wheel_prizes(name):
     """The slots shown on the wheel: (prize type, coins) pairs."""
     if name == "superwheel":
-        return [("COIN", v * 5) for v in WHEEL_PRIZES]
+        return SUPER_WHEEL_SLOTS
     return WHEEL_SLOTS
 
 
@@ -821,7 +830,10 @@ def spin(state, name):
         state["coins"] += coins
         details = {"gold": [{"goldAmount": coins, "reason": "DAILY SPIN"}]}
     else:
-        details = open_pack(state, BOOSTER_CARDS, True) if kind == "PACK" else open_pack(state, 1, False)
+        if kind == "PACK":
+            details = open_pack(state, BOOSTER_CARDS, True)
+        else:      # CARD_COMMON, CARD_RARE, CARD_EPIC or CARD_ULTIMATE: one card of that rarity
+            details = open_pack(state, 1, False, slots=[(kind.partition("_")[2].lower(),)])
     reward_id = str(uuid.uuid4())
     return {
         "prizeType": kind, "prizeIndex": index, "prizeDetails": details,
@@ -844,11 +856,24 @@ FEATURED_COUNT = 3          # card slots on the store's first page; the game rej
 # and Shield of Elements 1, both 5). Whether the slots ever change (e.g. on other days) is unknown.
 FEATURED_SLOTS = [("common", 5), ("common", 25), ("rare", 200)]
 assert len(FEATURED_SLOTS) == FEATURED_COUNT
+# A video showed the third slot as an epic card (Krankcase's Cage) instead of a rare one, with all three
+# cards owned (so the prices shown were level-up prices: 50, 40 and 150). When it happens is unknown (maybe
+# when the collection reaches some size); here it is a date-seeded chance per day. The epic's price for a
+# card you do not own is not known either: EPIC_SLOT_PRICE is a guess.
+EPIC_SLOT_CHANCE = 0.05
+EPIC_SLOT_PRICE = 400
+
+
+def featured_slots_today():
+    slots = list(FEATURED_SLOTS)
+    if random.Random(date.today().isoformat() + "-epic-slot").random() < EPIC_SLOT_CHANCE:
+        slots[2] = ("epic", EPIC_SLOT_PRICE)
+    return slots
 
 
 def featured_price(card):
     cards = featured_today()
-    return FEATURED_SLOTS[cards.index(card)][1] if card in cards else 0
+    return featured_slots_today()[cards.index(card)][1] if card in cards else 0
 
 
 def shop_cards():
@@ -866,7 +891,7 @@ def card_instance(def_id, state=None):
 def featured_today():
     """Today's featured cards in slot order, drawn by the slot's rarity (same three all day)."""
     rng, picked = random.Random(date.today().isoformat()), []
-    for rarity, _ in FEATURED_SLOTS:
+    for rarity, _ in featured_slots_today():
         picked.append(rng.choice([c for c in shop_cards() if rarity_of(c) == rarity and c not in picked]))
     return picked
 
