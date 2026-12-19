@@ -106,10 +106,10 @@ project from what each one does. They are not the game's original text.
 
 ### How the single-player game behaves
 
-Most numbers come from gameplay videos of the real game; anything marked "guess" is invented.
+Most numbers come from gameplay videos of the original game on YouTube (from when its servers were still online); anything marked "guess" is invented.
 
 - **Start:** 0 coins, 30 element-less cards, and 3 Skylanders: Trigger Happy, Spitfire and a random
-  third one (the videos showed Jet-Vac and Pop Fizz; the pool is a guess). Finishing the last tutorial
+  third one (YouTube gameplay videos showed Jet-Vac and Pop Fizz; the pool is a guess). Finishing the last tutorial
   battle gives 500 coins and the Advanced Training pack of 8 cards, which ends with a fourth Skylander.
 - **Daily spin:** 10 slots (50 or 20 coins, single cards, three packs of 8). The order was read from a
   screenshot. One free spin, then the next one 12 hours later (a guess). Until then you can spin
@@ -120,7 +120,7 @@ Most numbers come from gameplay videos of the real game; anything marked "guess"
   rare for 200, new ones at local midnight (the real reset time is unknown). On about 1 day in 20
   the third card is an epic for 750 coins (the price is from a screenshot, the chance is a guess).
   A card you already own at level 10 cannot be bought (it shows "unavailable"). Booster packs of 8
-  cards cost 500 coins and battle packs of 22 cost 1400 (the real battle pack price, from a video;
+  cards cost 500 coins and battle packs of 22 cost 1400 (the real battle pack price, seen in a YouTube gameplay video;
   which cards come out is random).
 - **Duplicates:** a duplicate card or Skylander from a pack, the store or a scan levels it up (to 10).
 - **Quests:** three a day, drawn from a list: the first-day "Complete Advanced Training" (it appears
