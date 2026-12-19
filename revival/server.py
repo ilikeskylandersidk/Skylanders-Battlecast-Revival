@@ -1287,10 +1287,9 @@ def advanced_training_quest(state):
 def quest_list(state):
     done = quests_today(state)
     valid = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(midnight()))
-    # The Advanced Training quest is shown until it is done and for the rest of that day, then it makes way:
-    # the quest screen has three places, so kept for good it hid one of the day's three quests.
-    first = [advanced_training_quest(state)] if basic_training_done(state) and (
-        not state.get("advanced_pack") or state.get("advanced_pack_date") == date.today().isoformat()) else []
+    # The Advanced Training quest is listed once basic training is done; the quest screen leaves it out once it
+    # is finished, like every finished quest (see the "quests" reply).
+    first = [advanced_training_quest(state)] if basic_training_done(state) else []
     return first + [{
         "questProgression": {
             "id": f"{quest}-{date.today().isoformat()}", "questType": quest,
@@ -1484,7 +1483,10 @@ def route(method, key, rest, body, state):
         return {"price": spin_price(state), "rewards": [{"prizeType": kind, "coinValue": coins, "value": coins}
                                         for kind, coins in wheel_prizes(name)]}
     if key == "quests":
-        return {"questlist": quest_list(state)}
+        # Finished quests are left off the quest screen: the game's own AddOrUpdateQuest drops a quest from
+        # its list when a notice says it is finished (it is shown once, in the QUEST COMPLETE popup), so the
+        # original most likely did not list it again. Kept until midnight, it took a place for the rest of the day.
+        return {"questlist": [q for q in quest_list(state) if not q["questProgression"]["finished"]]}
     if key == "locker":
         locker = state.setdefault("locker", {})
         if method != "GET" and rest.startswith("pop"):     # the game has shown these
