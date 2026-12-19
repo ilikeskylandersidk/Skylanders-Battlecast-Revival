@@ -1,13 +1,9 @@
 **THIS PROJECT WAS FULLY MADE BY CLAUDE AI**
 
-<!-- gallery: scroll sideways -->
-<table>
-  <tr>
-    <td align="center"><img src="images/map.webp" width="640" alt="Island map"><br><b>Island map</b></td>
-    <td align="center"><img src="images/store.webp" width="640" alt="Store"><br><b>Store</b></td>
-    <td align="center"><img src="images/quests.webp" width="640" alt="Daily quests"><br><b>Daily quests</b></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="images/slideshow.webp" width="800" alt="Gameplay, island map and store">
+  <br><b>Gameplay · Island map · Store</b>
+</p>
 
 # Battlecast single-player revival
 
