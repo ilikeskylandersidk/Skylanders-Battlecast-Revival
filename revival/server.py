@@ -1287,7 +1287,10 @@ def advanced_training_quest(state):
 def quest_list(state):
     done = quests_today(state)
     valid = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(midnight()))
-    first = [advanced_training_quest(state)] if basic_training_done(state) else []
+    # The Advanced Training quest is shown until it is done and for the rest of that day, then it makes way:
+    # the quest screen has three places, so kept for good it hid one of the day's three quests.
+    first = [advanced_training_quest(state)] if basic_training_done(state) and (
+        not state.get("advanced_pack") or state.get("advanced_pack_date") == date.today().isoformat()) else []
     return first + [{
         "questProgression": {
             "id": f"{quest}-{date.today().isoformat()}", "questType": quest,
@@ -1333,6 +1336,7 @@ def advanced_training_pack(state):
     if state.get("advanced_pack") or any(state["missions"].get(m, 0) < 1 for m in ADVANCED_TRAINING):
         return
     state["advanced_pack"] = True
+    state["advanced_pack_date"] = date.today().isoformat()
     details = open_pack(state, ADVANCED_PACK_CARDS, one_new_skylander=True)
     locker = state.setdefault("locker", {})
     # Three videos show a "QUEST COMPLETE" card ("Complete Advanced Training", 1 / 1, a Battlecast card
