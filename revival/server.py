@@ -153,6 +153,12 @@ def game_strings():
             who = CHARACTERS[quest[len("charwins_"):]].get("characterlockey", "")
             task = "Get 5 wins with " + str(merged.get(who) or title(who.removesuffix("_name"))).upper()
         merged[f"quest_{quest}_title"], merged[f"quest_{quest}_desc"] = name, task
+    # Skylander names in capitals everywhere, as the real store page printed them (SPYRO, SNAP SHOT, STORMBLADE).
+    # The game files' own English has some in mixed case ("Trigger Happy", "Hex"), our stand-ins are capitals.
+    for character in GAME["characters"].values():
+        key = (character or {}).get("characterlockey", "")
+        if isinstance(merged.get(key), str):
+            merged[key] = merged[key].upper().replace("SPIT FIRE", "SPITFIRE")
     merged["quest_advanced_training_title"] = "ADVANCED TRAINING"
     merged["quest_advanced_training_desc"] = "Complete Advanced Training"
     merged.pop("", None)
@@ -298,7 +304,7 @@ REAL_STARTER_CARDS = [
 # Two videos gave Trigger Happy and Spitfire plus a different third (Jet-Vac, Pop Fizz), so the third is
 # drawn at random for each new save (any other playable Skylander; why it differs is unknown) and kept in
 # the save as "starter_third". A save made before this has no such field and keeps Jet-Vac.
-REAL_STARTER_CHARACTERS = ["TRIGGER HAPPY", "SPIT FIRE"]
+REAL_STARTER_CHARACTERS = ["TRIGGER HAPPY", "SPITFIRE"]
 DEFAULT_THIRD = "JET-VAC"
 if REAL_START:
     _cards = {STRINGS.get(c.get("CardName", "")): i for i, c in CARDS.items()
