@@ -592,6 +592,13 @@ def mission_list(state):
     return [{"missionId": m, "progress": p} for m, p in state["missions"].items()]
 
 
+def team_can_use(card, wanted):
+    """A character card (LimitedToCharacter, e.g. Scorncrow for Stealth Elf) only fits a deck whose team
+    has that Skylander; the game will not let anyone else play it."""
+    limited = CARDS.get(card, {}).get("LimitedToCharacter") or []
+    return not limited or any(who in limited for who in wanted)
+
+
 def story_deck(state, wanted):
     """The deck for a battle where the player has only picked Skylanders: 30 cards at random from
     the cards they own (up to three copies of each), shuffled because the game draws in the order
@@ -601,7 +608,8 @@ def story_deck(state, wanted):
     Earth Skylanders drew cards of those elements. The real rule is not known. If fewer than 30
     cards qualify, their other cards fill the rest, then the Skylanders' starter decks."""
     elements = {"NONE"} | {str(CHARACTERS.get(who, {}).get("element", "")).upper() for who in wanted}
-    owned = [i for i, c in CARDS.items() if c.get("IsCollectable") and card_copies(state, i) > 0]
+    owned = [i for i, c in CARDS.items() if c.get("IsCollectable") and card_copies(state, i) > 0
+             and team_can_use(i, wanted)]
     def pool(ids):
         cards = [i for i in ids for _ in range(min(card_copies(state, i), 3))]
         random.shuffle(cards)
@@ -684,7 +692,8 @@ def autofill_deck(state, wanted):
     rule is unknown; the guess keeps the story decks' mix (NEUTRAL_SHARE element-less cards, the rest
     cards of the team's elements), one copy each, always in the same order, topped up from the other lists."""
     elements = {str(CHARACTERS.get(who, {}).get("element", "")).upper() for who in wanted}
-    owned = [i for i, c in CARDS.items() if c.get("IsCollectable") and card_copies(state, i) > 0]
+    owned = [i for i, c in CARDS.items() if c.get("IsCollectable") and card_copies(state, i) > 0
+             and team_can_use(i, wanted)]
     def ordered(ids):
         return sorted(ids, key=lambda i: (CARDS[i].get("GemCost", 0), STRINGS.get(CARDS[i].get("CardName", ""), "")))
     neutral = ordered(i for i in owned if CARDS[i].get("Element") == "NONE")
