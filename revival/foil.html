@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Battlecast: silver and gold scans</title>
+<style>
+  body { font: 20px system-ui, sans-serif; max-width: 560px; margin: 32px auto; padding: 0 16px; }
+  .looks { display: flex; gap: 12px; margin: 24px 0; }
+  button { flex: 1; font: inherit; font-weight: 600; padding: 18px 0; border-radius: 10px;
+           border: 3px solid transparent; cursor: pointer; }
+  #None { background: #e8e2d4; }
+  #Silver { background: linear-gradient(135deg, #f4f5f7, #b9bdc4); }
+  #Gold { background: linear-gradient(135deg, #ffe58a, #d9a520); }
+  button.on { border-color: #1b1b1b; }
+  #status { min-height: 1.5em; }
+</style>
+<h1>Next scan's look</h1>
+<p>The game can only recognise the normal printing of a card. To add a silver or gold card, pick its look
+   here, then scan the card in the game. Silver adds it at level 10, gold at level 20. After one scan the
+   switch goes back to Normal.</p>
+<div class="looks">
+  <button id="None">Normal</button>
+  <button id="Silver">Silver</button>
+  <button id="Gold">Gold</button>
+</div>
+<p id="status"></p>
+<script>
+const names = {None: "Normal", Silver: "Silver", Gold: "Gold"};
+function show(look) {
+  for (const id of Object.keys(names)) document.getElementById(id).classList.toggle("on", id === look);
+  document.getElementById("status").textContent = look === "None"
+    ? "The next scan adds a normal card."
+    : `The next scan adds a ${names[look].toLowerCase()} card.`;
+}
+async function call(data) {
+  const reply = await fetch("/scan/look", data ? {method: "POST", headers: {"Content-Type": "application/json"},
+                                                  body: JSON.stringify(data)} : {});
+  show((await reply.json()).look);
+}
+for (const id of Object.keys(names)) document.getElementById(id).onclick = () => call({look: id});
+call();
+setInterval(call, 3000);   // shows when a scan has used the switch up
+</script>

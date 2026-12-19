@@ -360,7 +360,18 @@ def write_save(state):
     retry_file(lambda: os.replace(tmp, SAVE))
 
 
-MAX_LEVEL = 10
+# Levels run to 20: a forum post (2016) says a duplicate of a card "at level 20 already" gave 60 coins, and the
+# game's collection shows a special "prestige" level badge above level 10 (level / 10 > 1 in its code).
+MAX_LEVEL = 20
+# Copies (scanned or from packs and the wheel) raise a card only to level 10; coins and tickets take it on to 20.
+# The game's own scan status for that is OWNEDTENCOPIES ("ten of this card"), and a forum post (2016) says that
+# "if you have a card level 10 or more, you get coins back when you get them virtually in a pack or spin".
+SCAN_LEVEL_CAP = 10
+# Coins for such a copy: 60 (another post, about Pop Fizz at level 20; whether it depends on rarity is unknown).
+# "You get even more back if gold": a gold card gives GOLD_DUPLICATE_COINS (the amount is a guess).
+# Added to the coins without a notice of its own.
+DUPLICATE_COINS = 60
+GOLD_DUPLICATE_COINS = 120
 DECK_SIZE = 30
 NEUTRAL_SHARE = 10      # of those, how many are element-less cards (a guess)
 # Coins to level up once, the same at every level (gameplay videos: Spit Fire, common, 100 at
@@ -454,11 +465,19 @@ def spend_ticket(state, def_id, wanted=None):
     return None
 
 
+# A card's look follows its level: silver from level 10, gold at level 20. 2016 forum posts: "Levelling up does
+# nothing until you reach 10, then you get a Silver animated card. I think 20 just changes the border to gold",
+# and players spoke of "leveling our cards to silver/gold". It fits the game: the wheel's level-10 prize gave a
+# silver card, and the collection always shows a gold card at level 20 with a full bar.
+SILVER_LEVEL = 10
+GOLD_LEVEL = 20
+
+
 def card_variant(state, def_id):
     """The frame the game draws: "None" (standard), "Silver" or "Gold" (BattleMode.CardVariant in the
-    game's code; the silver and gold frames ship with the game). Kept per card in the save under
-    `variants`. How the original handed out silver and gold cards is unknown."""
-    return (state or {}).get("variants", {}).get(def_id, "None")
+    game's code; the silver and gold frames ship with the game), from the card's level."""
+    level = (state or {}).get("levels", {}).get(def_id, 1)
+    return "Gold" if level >= GOLD_LEVEL else "Silver" if level >= SILVER_LEVEL else "None"
 
 
 def xp_info(def_id, count=1, state=None):
@@ -519,6 +538,20 @@ def level_up(state, def_id):
     levels[def_id] = min(levels.get(def_id, 1) + 1, MAX_LEVEL)
 
 
+# ---- Silver and gold printed cards ---------------------------------------------------------------
+# The scan tells the server only which card it saw, never its look, and the game does not recognise a silver or
+# gold printing at all (its scan targets are the standard printings; a silver Pop Fizz on a phone screen was
+# never found). So the player picks the look on the page /scan/foil before scanning: the next card registered
+# comes silver (level 10 or more) or gold (level 20), then the switch goes back to normal. Kept in the save as
+# `scan_look`. A 2016 forum post: printed foils "just have max level when you scan them".
+SCAN_LOOKS = ("None", "Silver", "Gold")
+
+
+def scanned_look(state):
+    """The look picked for the next scan ('None', 'Silver' or 'Gold'); used up by this scan."""
+    return state.pop("scan_look", "None")
+
+
 def scan_card(state, action, body):
     """A card held up to the game's SCAN screen: "check" it, then "register" a new one.
 
@@ -537,7 +570,7 @@ def scan_card(state, action, body):
     seen = serial in scanned and not ALLOW_REPEAT_SCANS
     if not known or seen:
         status = status_owned          # not a card we know, or this very card was scanned before
-    elif owns(state, def_id) and state.get("levels", {}).get(def_id, 1) >= MAX_LEVEL:
+    elif owns(state, def_id) and state.get("levels", {}).get(def_id, 1) >= SCAN_LEVEL_CAP:
         status = status_ten_copies
     else:
         status = status_available
@@ -555,6 +588,7 @@ def scan_card(state, action, body):
             level_up(state, def_id)
         else:
             unlock(state, def_id)
+        set_variant(state, def_id, scanned_look(state))
         level = state.get("levels", {}).get(def_id, 1)
         points = SCAN_POINTS.get(rarity_of(def_id), 0)
         if points:
@@ -837,6 +871,14 @@ def reward(details):
     return {"type": "REWARD", "createTime": int(time.time()), "details": details}
 
 
+def duplicate(state, def_id):
+    """Another copy of a card or Skylander you own: one level up below level 10 (SCAN_LEVEL_CAP), coins from then on."""
+    if state.get("levels", {}).get(def_id, 1) >= SCAN_LEVEL_CAP:
+        state["coins"] += GOLD_DUPLICATE_COINS if card_variant(state, def_id) == "Gold" else DUPLICATE_COINS
+    else:
+        level_up(state, def_id)
+
+
 def grant_cards(state, cards):
     """Add one copy of each card, flagging those that are new. A card you already own also gains a
     level (a video showed a pack card with a LEVEL UP banner and level 10, like a duplicate scan; that it
@@ -846,7 +888,7 @@ def grant_cards(state, cards):
         if card_copies(state, card) == 0:
             mark_new(state, card)
         else:
-            level_up(state, card)
+            duplicate(state, card)
         extra[card] = extra.get(card, 0) + 1
 
 
@@ -858,9 +900,17 @@ SKYLANDER_CHANCE = 0.12
 # has silver and gold card prizes on the wheel; that store packs could hold them too is our choice, and both
 # chances per card are guesses (the real Booster Pack screen promised a "Chance for Silver and Gold versions").
 # Each card of a bought pack (booster or battle pack), the free pack and the wheel, Skylanders included, rolls
-# once: gold first, then silver. A better look replaces a worse one (gold > silver > standard), never the reverse.
+# once: gold first, then silver. As the look follows the level, a silver card arrives at level 10 or more and a
+# gold one at level 20; a card already higher keeps its level.
 FOIL_CHANCES = (("Gold", 0.02), ("Silver", 0.08))
-VARIANT_RANK = {"None": 0, "Silver": 1, "Gold": 2}
+
+
+def set_variant(state, def_id, variant):
+    """Give the player this card in this look, by raising it to the look's level (never lowering it)."""
+    floor = {"Silver": SILVER_LEVEL, "Gold": GOLD_LEVEL}.get(variant)
+    if floor:
+        levels = state.setdefault("levels", {})
+        levels[def_id] = max(levels.get(def_id, 1), min(floor, MAX_LEVEL))
 
 
 def roll_foil(state, def_id):
@@ -869,19 +919,19 @@ def roll_foil(state, def_id):
     for variant, chance in FOIL_CHANCES:
         edge += chance
         if roll < edge:
-            if VARIANT_RANK[variant] > VARIANT_RANK[card_variant(state, def_id)]:
-                state.setdefault("variants", {})[def_id] = variant
+            set_variant(state, def_id, variant)
             return variant
     return "None"
 
 
-def open_pack(state, count, skylanders=True, one_new_skylander=False, slots=None, foils=False):
+def open_pack(state, count, skylanders=True, one_new_skylander=False, slots=None, foils=False, fill=None):
     """Draw `count` different cards (some may be Skylanders), give them to the player and return the
     reward details to show. Skylanders are shown as "character" entries (the layout is unverified).
     one_new_skylander: the last card is a Skylander the player does not own yet (the Advanced Training pack).
     slots: guaranteed cards, each a tuple of allowed rarities (the Booster Pack: one epic or ultimate, two
     rare); they come first, the remaining slots are random.
-    foils: each card may come silver or gold (`roll_foil()`)."""
+    foils: each card may come silver or gold (`roll_foil()`).
+    fill: rarities allowed for the cards after the guaranteed slots (store packs: commons only)."""
     pool = shop_cards()
     heroes = [i for i, c in CHARACTERS.items() if c.get("IsPlayable")]
     entries, cards = [], []
@@ -896,15 +946,15 @@ def open_pack(state, count, skylanders=True, one_new_skylander=False, slots=None
         elif skylanders and random.random() < SKYLANDER_CHANCE:
             hero = random.choice(heroes)
             if owns_character(state, hero):
-                if state.get("levels", {}).get(hero, 1) < MAX_LEVEL:
-                    level_up(state, hero)
+                duplicate(state, hero)
             else:
                 unlock(state, hero)
             if foils:
                 roll_foil(state, hero)
             entries.append({"character": card_instance(hero, state)})
         else:
-            card = random.choice([c for c in pool if c not in cards])
+            free = [c for c in pool if c not in cards]
+            card = random.choice([c for c in free if not fill or rarity_of(c) in fill] or free)
             cards.append(card)
             entries.append({"card": card_instance(card)})
     if one_new_skylander:
@@ -951,11 +1001,7 @@ def spin(state, name):
             if look:
                 entry = details["cards"][0]
                 def_id = entry["card"]["defId"]
-                variant = look.title()
-                if VARIANT_RANK[variant] > VARIANT_RANK[card_variant(state, def_id)]:
-                    state.setdefault("variants", {})[def_id] = variant
-                levels = state.setdefault("levels", {})
-                levels[def_id] = max(levels.get(def_id, 1), min(SILVER_PRIZE_LEVEL, MAX_LEVEL))
+                set_variant(state, def_id, look.title())
                 entry["card"] = card_instance(def_id, state)
     reward_id = str(uuid.uuid4())
     return {
@@ -968,6 +1014,8 @@ BOOSTER_CARDS, BATTLE_PACK_CARDS = 8, 22   # the real pack sizes (two interviews
 # The Booster Pack's guaranteed cards, from the store screen of the real game: "One Epic or Ultimate in
 # every pack", "2 Rare Cards", 8 cards in all, 500 coins, "Chance for Silver and Gold versions" (`roll_foil()`).
 BOOSTER_SLOTS = [("epic", "ultimate"), ("rare",), ("rare",)]
+# The other 5 are commons ("each Booster Pack contains 5 Commons, 2 Rares, and 1 Epic/Ultimate", a 2016 forum post;
+# a battle pack's 16 random cards are two boosters' worth). A Skylander can still take one of those places.
 FREE_PACK_CARDS = 3         # the free daily pack: three random cards, any of which can be a Skylander
 # The store's packs: item id -> (price in coins, cards inside). Prices are ours (the real ones were in dollars).
 PACKS = {"battlepack1": (1400, BATTLE_PACK_CARDS), "battlepack2": (1400, BATTLE_PACK_CARDS), "boosterpack": (500, BOOSTER_CARDS),
@@ -1065,8 +1113,8 @@ def open_battle_pack(state, pack):
     for hero in heroes:
         if not owns_character(state, hero):
             unlock(state, hero)
-        elif state.get("levels", {}).get(hero, 1) < MAX_LEVEL:
-            level_up(state, hero)
+        else:
+            duplicate(state, hero)
         roll_foil(state, hero)
         entries.append({"character": card_instance(hero, state)})
     spells = [c for c in BATTLE_PACK_SPELLS[pack] if c in CARDS]
@@ -1074,7 +1122,7 @@ def open_battle_pack(state, pack):
     for card in spells:
         roll_foil(state, card)
     entries += [{"card": card_instance(c, state)} for c in spells]
-    rest = open_pack(state, BATTLE_PACK_CARDS - len(entries), skylanders=False, slots=BATTLE_PACK_SLOTS, foils=True)
+    rest = open_pack(state, BATTLE_PACK_CARDS - len(entries), skylanders=False, slots=BATTLE_PACK_SLOTS, foils=True, fill=("common",))
     return {"cards": entries + rest["cards"]}
 
 
@@ -1086,7 +1134,7 @@ def buy_pack(state, item):
     if "battle" in item:
         return purchase(state, price, [], open_battle_pack(state, item[-1]))
     slots = BOOSTER_SLOTS if item == "boosterpack" else None
-    return purchase(state, price, [], open_pack(state, count, slots=slots, foils=True))
+    return purchase(state, price, [], open_pack(state, count, slots=slots, foils=True, fill=("common",)))
 
 
 def free_pack_available(state):
@@ -1471,7 +1519,17 @@ def scan_request(method, path, body, state):
 
     if path == "scan":
         return "text/html; charset=utf-8", (HERE / "scan.html").read_bytes()
+    if path == "scan/foil":
+        return "text/html; charset=utf-8", (HERE / "foil.html").read_bytes()
     reply = {"error": "Unknown request."}
+    if path == "scan/look":
+        if method == "POST" and body.get("look") in SCAN_LOOKS:
+            if body["look"] == "None":
+                state.pop("scan_look", None)
+            else:
+                state["scan_look"] = body["look"]
+            write_save(state)
+        reply = {"look": state.get("scan_look", "None")}
     if path == "scan/cards":
         reply = {"cards": cards(sorted(names, key=names.get))}
     elif path == "scan/read" and method == "POST":
