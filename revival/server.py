@@ -908,7 +908,7 @@ SKYLANDER_CHANCE = 0.12
 # Each card of a bought pack (booster or battle pack), the free pack and the wheel, Skylanders included, rolls
 # once: gold first, then silver. As the look follows the level, a silver card arrives at level 10 or more and a
 # gold one at level 20; a card already higher keeps its level.
-FOIL_CHANCES = (("Gold", 0.02), ("Silver", 0.08))
+FOIL_CHANCES = (("Gold", 0.02), ("Silver", 0.04))
 
 
 def set_variant(state, def_id, variant):
