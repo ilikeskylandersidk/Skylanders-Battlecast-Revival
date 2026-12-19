@@ -42,6 +42,45 @@ def pick_instance():
     return PREFERRED if PREFERRED in names else names[0]
 
 
+def cameras():
+    """Names of the cameras plugged in now, as Windows (and BlueStacks' ffmpeg) call them."""
+    out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                          "Get-PnpDevice -Class Camera,Image -PresentOnly -Status OK "
+                          "| ForEach-Object FriendlyName"],
+                         capture_output=True, text=True, creationflags=QUIET).stdout
+    return [line.strip() for line in out.splitlines() if line.strip()]
+
+
+def fix_camera(instance):
+    """Stop the scan camera being mirrored, before BlueStacks starts (it reads this only then).
+
+    BlueStacks' default "qt" camera mirrors the picture, so no card matches. It sometimes puts
+    that setting back, so it is set again on every start: the "ffmpeg" backend and a real
+    camera, a plugged-in USB camera first, never the black-and-white IR camera.
+    """
+    found = [name for name in cameras() if " IR " not in f" {name} "]
+    if not found:
+        print("No camera found; the BlueStacks camera setting is left as it is.")
+        return
+    device = next((n for n in found if not n.lower().startswith("integrated")), found[0])
+    want = {"camera_backend": "ffmpeg", "camera_device": device}
+    text = CONFIG.read_bytes().decode("utf-8", errors="surrogateescape")
+    end = "\r\n" if "\r\n" in text else "\n"   # keep the file's own line endings
+    new = text
+    for key, value in want.items():
+        line = f'bst.instance.{instance}.{key}="{value}"'
+        new, count = re.subn(rf'^bst\.instance\.{re.escape(instance)}\.{key}=".*?"(?=\r?$)',
+                             lambda _: line, new, flags=re.M)
+        if not count:
+            new = new.rstrip("\r\n") + end + line + end
+    if new != text:
+        try:
+            CONFIG.write_bytes(new.encode("utf-8", errors="surrogateescape"))
+            print(f"BlueStacks camera set to {device} (ffmpeg, not mirrored).")
+        except OSError as problem:
+            print(f"Could not set the BlueStacks camera: {problem}")
+
+
 def virtualization_off():
     # With Hyper-V running, Windows reports the firmware flag as False, so check both.
     check = ("-not (Get-CimInstance Win32_ComputerSystem).HypervisorPresent -and "
@@ -199,6 +238,7 @@ def main():
             raise SystemExit(f"The server did not start - see {HERE / 'server.log'}")
         print("Starting BlueStacks...")
         if not player_running():
+            fix_camera(instance)
             subprocess.Popen([str(BLUESTACKS / "HD-Player.exe"), "--instance", instance])
         device = Device(port)
         device.wait_until_ready()

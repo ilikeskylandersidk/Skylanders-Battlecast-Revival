@@ -454,11 +454,18 @@ def spend_ticket(state, def_id, wanted=None):
     return None
 
 
+def card_variant(state, def_id):
+    """The frame the game draws: "None" (standard), "Silver" or "Gold" (BattleMode.CardVariant in the
+    game's code; the silver and gold frames ship with the game). Kept per card in the save under
+    `variants`. How the original handed out silver and gold cards is unknown."""
+    return (state or {}).get("variants", {}).get(def_id, "None")
+
+
 def xp_info(def_id, count=1, state=None):
     level = (state or {}).get("levels", {}).get(def_id, 1)
     return {
         "defId": def_id, "playerId": "local", "level": level, "earnedXp": 100, "maxXp": 100,
-        "heroicLevel": 0, "levelUpPrice": level_price(def_id, level), "cardVariant": "None",
+        "heroicLevel": 0, "levelUpPrice": level_price(def_id, level), "cardVariant": card_variant(state, def_id),
         "isNew": is_new(state or {}, def_id),
         "purchaseDate": "0", "ownership": {"owned": {"digitalCount": count, "physicalCount": 0}},
     }
@@ -839,14 +846,33 @@ def grant_cards(state, cards):
 # A new Skylander is unlocked at level 1; one you own gains a level, like a duplicate scan. One sample
 # only: the chance per card is a guess.
 SKYLANDER_CHANCE = 0.12
+# Silver and gold cards (the game draws them with silver or gold frames, `card_variant()`). The game's code
+# has silver and gold card prizes on the wheel; that store packs could hold them too is our choice, and both
+# chances per card are guesses. Each card of a bought pack (booster or battle pack), Skylanders included, rolls
+# once: gold first, then silver. A better look replaces a worse one (gold > silver > standard), never the reverse.
+FOIL_CHANCES = (("Gold", 0.02), ("Silver", 0.08))
+VARIANT_RANK = {"None": 0, "Silver": 1, "Gold": 2}
 
 
-def open_pack(state, count, skylanders=True, one_new_skylander=False, slots=None):
+def roll_foil(state, def_id):
+    """Maybe make this card silver or gold for the player; returns the look rolled ("None" if neither)."""
+    roll, edge = random.random(), 0.0
+    for variant, chance in FOIL_CHANCES:
+        edge += chance
+        if roll < edge:
+            if VARIANT_RANK[variant] > VARIANT_RANK[card_variant(state, def_id)]:
+                state.setdefault("variants", {})[def_id] = variant
+            return variant
+    return "None"
+
+
+def open_pack(state, count, skylanders=True, one_new_skylander=False, slots=None, foils=False):
     """Draw `count` different cards (some may be Skylanders), give them to the player and return the
     reward details to show. Skylanders are shown as "character" entries (the layout is unverified).
     one_new_skylander: the last card is a Skylander the player does not own yet (the Advanced Training pack).
     slots: guaranteed cards, each a tuple of allowed rarities (the Booster Pack: one epic or ultimate, two
-    rare); they come first, the remaining slots are random."""
+    rare); they come first, the remaining slots are random.
+    foils: each card may come silver or gold (`roll_foil()`; store packs only)."""
     pool = shop_cards()
     heroes = [i for i, c in CHARACTERS.items() if c.get("IsPlayable")]
     entries, cards = [], []
@@ -865,7 +891,9 @@ def open_pack(state, count, skylanders=True, one_new_skylander=False, slots=None
                     level_up(state, hero)
             else:
                 unlock(state, hero)
-            entries.append({"character": card_instance(hero)})
+            if foils:
+                roll_foil(state, hero)
+            entries.append({"character": card_instance(hero, state)})
         else:
             card = random.choice([c for c in pool if c not in cards])
             cards.append(card)
@@ -878,6 +906,9 @@ def open_pack(state, count, skylanders=True, one_new_skylander=False, slots=None
             unlock(state, hero)
         entries.append({"character": card_instance(hero)})
     grant_cards(state, cards)
+    if foils:
+        for card in cards:
+            roll_foil(state, card)
     for entry in entries:
         if "card" in entry:
             entry["card"] = card_instance(entry["card"]["defId"], state)
@@ -957,7 +988,7 @@ def shop_cards():
 
 def card_instance(def_id, state=None):
     level = state.get("levels", {}).get(def_id, 1) if state else 1
-    return {"defId": def_id, "playerId": "local", "cardVariant": "None", "level": level,
+    return {"defId": def_id, "playerId": "local", "cardVariant": card_variant(state, def_id), "level": level,
             "heroicLevel": 0, "maxXp": 100, "earnedXp": 0, "levelUpPrice": 0}
 
 
@@ -1017,11 +1048,14 @@ def open_battle_pack(state, pack):
             unlock(state, hero)
         elif state.get("levels", {}).get(hero, 1) < MAX_LEVEL:
             level_up(state, hero)
+        roll_foil(state, hero)
         entries.append({"character": card_instance(hero, state)})
     spells = [c for c in BATTLE_PACK_SPELLS[pack] if c in CARDS]
     grant_cards(state, spells)
+    for card in spells:
+        roll_foil(state, card)
     entries += [{"card": card_instance(c, state)} for c in spells]
-    rest = open_pack(state, BATTLE_PACK_CARDS - len(entries), skylanders=False, slots=BATTLE_PACK_SLOTS)
+    rest = open_pack(state, BATTLE_PACK_CARDS - len(entries), skylanders=False, slots=BATTLE_PACK_SLOTS, foils=True)
     return {"cards": entries + rest["cards"]}
 
 
@@ -1033,7 +1067,7 @@ def buy_pack(state, item):
     if "battle" in item:
         return purchase(state, price, [], open_battle_pack(state, item[-1]))
     slots = BOOSTER_SLOTS if item == "boosterpack" else None
-    return purchase(state, price, [], open_pack(state, count, slots=slots))
+    return purchase(state, price, [], open_pack(state, count, slots=slots, foils=True))
 
 
 def free_pack_available(state):

@@ -73,7 +73,7 @@ BlueStacks mirrored the webcam, and no card could match. What fixed it here: clo
 then in `C:\ProgramData\BlueStacks_nxt\bluestacks.conf` set, for your instance,
 `camera_backend="ffmpeg"` (it was `"qt"`) and `camera_device="HORI USB camera standard"` (use your
 camera's name; avoid "Integrated IR Camera", which is black and white). The setting is only read
-when BlueStacks starts. Changing the camera in BlueStacks' own settings may undo this.
+when BlueStacks starts. BlueStacks sometimes puts the mirroring "qt" setting back, so `Play Battlecast.bat` now sets this itself every time it starts BlueStacks (`fix_camera()` in `launcher.py`): `ffmpeg` and a plugged-in USB camera if there is one, otherwise the built-in camera, never the IR camera. Plug the USB camera in before starting. If BlueStacks is already open, the setting only applies after you close it and start again with `Play Battlecast.bat`.
 
 Confirmed 2026-12-17: with the USB camera, the game recognised Stealth Elf (a card shown on a phone
 screen) and she appeared, and the scan reached `card/check`. A printed card has not been tried yet.
@@ -153,6 +153,12 @@ without testing.
 | `patch_apk.py` | Rebuilds the patched APK from the original (needs a Java JDK, or Git's openssl once `signing.keystore` exists) |
 | `signing.keystore` | Keep it, so rebuilt APKs install over the old one |
 
+## Silver and gold cards
+
+The game can draw every card, Skylanders included, in three looks: standard, silver and gold (`BattleMode.CardVariant` None / Silver / Gold in the game's code; the silver and gold frames for each card type and element ship with the game). The server sends each card's look as `cardVariant`, kept per card in `save.json` under `variants` (`card_variant()`). Confirmed in game on 2026-12-19: Stoke the Flame set to Gold showed the gold frame in the collection.
+
+How the original handed them out: the game's wheel prize types include silver and gold cards of each rarity (`CARD_COMMON_SILVER` ... `CARD_ULTIMATE_GOLD`, with silver and gold labels on the wheel slot), so the wheel had them; whether packs or the store did is unknown. A gameplay video shows a newly unlocked Skylander arriving gold (Roller Brawl, marked New!, collection 57 / 300), so Skylanders could be gold too; the player says it came from a booster pack, which fits gold cards in store packs. Here, each card in a bought store pack (booster or battle pack) has a 2% chance to be gold and an 8% chance to be silver (`FOIL_CHANCES`, `roll_foil()`; both chances and the use in packs are our choice). A better look replaces a worse one, never the reverse. The wheel does not give them yet. Scanning a printed foil card gives the standard look: the scan replies have no field for it.
+
 ## Magic ticket meter (scanning)
 
 Scanning a new epic card fills a quarter of the ticket meter and an ultimate card a half (`SCAN_POINTS`, `TICKET_METER` in `server.py`; both are guesses, the meter is sent to the game as a fraction from 0 to 1). A full meter earns a ticket.
@@ -176,7 +182,7 @@ rewards for finishing missions; deleting and saving a deck.
 
 Mission battles that only ask for Skylanders get 30 cards drawn at random from the cards you own that are element-less or match the three Skylanders' elements (about a third neutral: `NEUTRAL_SHARE`, a guess) (up to three copies of each, shuffled because the game draws in the order given); if fewer than 30 qualify, your other cards and then the three Skylanders' starter decks fill the rest (`story_deck()` in `server.py`, `DECK_SIZE`). This is a guess from gameplay videos where some teams drew only neutral cards and one drew cards of its Skylanders' elements; the real rule is not known. Tutorial and forced decks are unchanged. Until 2026-12-17 the first Skylander's starter deck was used.
 The six card-type tooltips (gear, relic, snare, mute, subdue, bottle) are our own wording, since the game files hold none; the real wording is unknown.
-Scan screen labels from videos: "PLACE CARD IN CROSSHAIRS" (`crosshairsmsgkey`), "QUICK MODE" / "ON", the main menu's SHOP, SPIN AVAILABLE and CARDS TO LIFE. The scan messages are "You have already added this card to your collection" (`ownedtip`, a good match for the game's own "owned by self" name) and "This card has been successfully added to your collection" (`purchasedtip`: the key exists in the game's scan scene, but that it is this message is a guess). The plural versions are made up by analogy.
+Scan screen labels from videos: "PLACE CARD IN CROSSHAIRS" (`crosshairsmsgkey`), "QUICK MODE" / "ON", the main menu's SHOP, SPIN AVAILABLE and CARDS TO LIFE. The scan messages are "You have already added this card to your collection" (`ownedtip`, a good match for the game's own "owned by self" name) and "This card has been successfully added to your collection" (`purchasedtip`: the key exists in the game's scan scene; a gameplay video confirms the wording, read out after scanning Ob's Wand and other cards; that this key is the one shown is still a guess). The plural versions are made up by analogy.
 Story missions pay the coins listed for each newly reached star (`star_coins()`); not yet checked in game.
 Battle packs follow the real store page: Battle Pack 1 holds Spyro, Snap Shot and Stormblade, Battle Pack 2 Smash Hit, Trigger Happy and Hex (new ones unlocked, owned ones levelled up), plus 2 epic or ultimate cards, 4 rare cards, 3 fixed spell cards and 10 random cards, 22 in all (`BATTLE_PACK_HEROES`, `BATTLE_PACK_SPELLS`, `open_battle_pack()`). Battle Pack 2's fixed spells come from a YouTube video of one being opened (an early build): Concussion, Jackpot! and Impending Doom, each Skylander's more expensive common spell. Battle Pack 1's are a guess by the same rule: Dragon Dive, Trick Shot and Lightning Claw Stance. The store page shows the real wording too.
 
