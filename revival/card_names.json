@@ -330,5 +330,8 @@
  },
  "splishsplash": {
   "description": "Swap in your ally with the most power. Swap in the least healthy enemy."
+ },
+ "jackpot": {
+  "name": "Jackpot!"
  }
 }
