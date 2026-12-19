@@ -756,21 +756,26 @@ def save_deck(state, deck_id, body):
 # coins 50, blue pack, four grey cards, the blue pack with the Battlecast logo, blue pack, a grey card with a
 # small gold "10" badge, coins 20. Grey slots give ONE card each (confirmed in a video); the three blue slots
 # are packs (so a pack holds BOOSTER_CARDS random cards here; the plain blue ones may hold fewer). Which card or
-# pack each one gives, and the badge's meaning (the "10" is a card's level crest, so perhaps a level 10 card;
-# here a guessed "rare" card), are not known. An earlier video gave a different order; this one shows every slot.
-# The prize type names are the game's own.
+# pack each one gives is not known. The "10" badge is the wheel's silver-foil label, which the game's code shows on
+# CARD_*_SILVER prizes; a video (2026-12-19) showed that slot give Root as a silver card with LEVEL UP to 10, so it is
+# a silver common card raised to level 10 (`SILVER_PRIZE_LEVEL`). An earlier video gave a different order; this one
+# shows every slot. The prize type names are the game's own.
 WHEEL_SLOTS = [("COIN", 50), ("PACK", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0),
-               ("CARD_COMMON", 0), ("PACK", 0), ("PACK", 0), ("CARD_RARE", 0), ("COIN", 20)]
+               ("CARD_COMMON", 0), ("PACK", 0), ("PACK", 0), ("CARD_COMMON_SILVER", 0), ("COIN", 20)]
 # The super spin (day 5) has 10 slots, seen in a video: four grey cards (three with the "10" level crest), three
 # blue cards (one with the crest), one purple card, one gold card and one pack with the Battlecast logo. The colours
 # are the ticket colours: grey common, blue rare, purple epic, gold ultimate. The game has these prize types
-# (CARD_COMMON, CARD_RARE, CARD_EPIC, CARD_ULTIMATE, also _SILVER and _GOLD). What the "10" crest means is unknown
-# (maybe a level 10 card); here every card slot gives one card of that rarity at level 1. Order is a guess.
+# (CARD_COMMON, CARD_RARE, CARD_EPIC, CARD_ULTIMATE, also _SILVER and _GOLD). The "10" crest is the silver-foil label
+# (see WHEEL_SLOTS): those slots give a silver card raised to level 10, the others one card of that rarity. Order is a guess.
 # Order as in a clearer screenshot (2026-12-18), clockwise from the gold card (the wheel draws its slots in this order; which
 # slot the game puts first is a guess): gold, grey, grey "10", blue, Battlecast pack, grey "10", grey "10", blue, blue "10",
 # purple. In an earlier video the pack slot gave a fan of cards with a Skylander card among them.
-SUPER_WHEEL_SLOTS = [("CARD_ULTIMATE", 0), ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_RARE", 0), ("PACK", 0),
-                     ("CARD_COMMON", 0), ("CARD_COMMON", 0), ("CARD_RARE", 0), ("CARD_RARE", 0), ("CARD_EPIC", 0)]
+SUPER_WHEEL_SLOTS = [("CARD_ULTIMATE", 0), ("CARD_COMMON", 0), ("CARD_COMMON_SILVER", 0), ("CARD_RARE", 0), ("PACK", 0),
+                     ("CARD_COMMON_SILVER", 0), ("CARD_COMMON_SILVER", 0), ("CARD_RARE", 0), ("CARD_RARE_SILVER", 0),
+                     ("CARD_EPIC", 0)]
+# A silver or gold wheel prize: the card in that look, raised to this level if it is lower (silver: a video;
+# gold prizes are not on our wheels, and would get the same level, a guess).
+SILVER_PRIZE_LEVEL = 10
 
 
 def midnight():
@@ -779,10 +784,13 @@ def midnight():
     return int(time.mktime(today.timetuple()))
 
 
-# The free pack and the daily wheel come back COOLDOWN_SECONDS after you take them. Videos showed both
+# The daily wheel comes back COOLDOWN_SECONDS after the free spin (the free pack: FREE_PACK_COOLDOWN). Videos showed both
 # timers at the same 11h 30min (the pack after claiming it, the wheel with its spin still waiting), so
 # the 12 hours are a guess from that; the featured cards, quests and the wheel's day streak stay on local days.
 COOLDOWN_SECONDS = 12 * 3600
+# The free pack has its own, shorter timer: a video showed "FREE PACK IN: 4h 0min" right after the player
+# claimed it (2026-12-19). The earlier 11h 30min readings were probably not taken right after claiming.
+FREE_PACK_COOLDOWN = 4 * 3600
 # While the free spin is waiting for its timer, the wheel can still be spun for coins (seen in a screenshot
 # of the real game: 50 coins; the user also played it). Only the timer brings the free spin back. Whether the
 # real price went up after each paid spin is unknown; here it stays 50.
@@ -848,7 +856,8 @@ def grant_cards(state, cards):
 SKYLANDER_CHANCE = 0.12
 # Silver and gold cards (the game draws them with silver or gold frames, `card_variant()`). The game's code
 # has silver and gold card prizes on the wheel; that store packs could hold them too is our choice, and both
-# chances per card are guesses. Each card of a bought pack (booster or battle pack), Skylanders included, rolls
+# chances per card are guesses (the real Booster Pack screen promised a "Chance for Silver and Gold versions").
+# Each card of a bought pack (booster or battle pack), the free pack and the wheel, Skylanders included, rolls
 # once: gold first, then silver. A better look replaces a worse one (gold > silver > standard), never the reverse.
 FOIL_CHANCES = (("Gold", 0.02), ("Silver", 0.08))
 VARIANT_RANK = {"None": 0, "Silver": 1, "Gold": 2}
@@ -872,7 +881,7 @@ def open_pack(state, count, skylanders=True, one_new_skylander=False, slots=None
     one_new_skylander: the last card is a Skylander the player does not own yet (the Advanced Training pack).
     slots: guaranteed cards, each a tuple of allowed rarities (the Booster Pack: one epic or ultimate, two
     rare); they come first, the remaining slots are random.
-    foils: each card may come silver or gold (`roll_foil()`; store packs only)."""
+    foils: each card may come silver or gold (`roll_foil()`)."""
     pool = shop_cards()
     heroes = [i for i, c in CHARACTERS.items() if c.get("IsPlayable")]
     entries, cards = [], []
@@ -935,9 +944,19 @@ def spin(state, name):
         details = {"gold": [{"goldAmount": coins, "reason": "DAILY SPIN"}]}
     else:
         if kind == "PACK":
-            details = open_pack(state, BOOSTER_CARDS, True)
-        else:      # CARD_COMMON, CARD_RARE, CARD_EPIC or CARD_ULTIMATE: one card of that rarity
-            details = open_pack(state, 1, False, slots=[(kind.partition("_")[2].lower(),)])
+            details = open_pack(state, BOOSTER_CARDS, True, foils=True)
+        else:      # CARD_<RARITY>, or CARD_<RARITY>_SILVER / _GOLD: one card of that rarity
+            rarity, _, look = kind.partition("_")[2].partition("_")
+            details = open_pack(state, 1, False, slots=[(rarity.lower(),)], foils=not look)
+            if look:
+                entry = details["cards"][0]
+                def_id = entry["card"]["defId"]
+                variant = look.title()
+                if VARIANT_RANK[variant] > VARIANT_RANK[card_variant(state, def_id)]:
+                    state.setdefault("variants", {})[def_id] = variant
+                levels = state.setdefault("levels", {})
+                levels[def_id] = max(levels.get(def_id, 1), min(SILVER_PRIZE_LEVEL, MAX_LEVEL))
+                entry["card"] = card_instance(def_id, state)
     reward_id = str(uuid.uuid4())
     return {
         "prizeType": kind, "prizeIndex": index, "prizeDetails": details,
@@ -947,7 +966,7 @@ def spin(state, name):
 
 BOOSTER_CARDS, BATTLE_PACK_CARDS = 8, 22   # the real pack sizes (two interviews and the store screen)
 # The Booster Pack's guaranteed cards, from the store screen of the real game: "One Epic or Ultimate in
-# every pack", "2 Rare Cards", 8 cards in all, 500 coins. "Chance for Silver and Gold versions" is not made.
+# every pack", "2 Rare Cards", 8 cards in all, 500 coins, "Chance for Silver and Gold versions" (`roll_foil()`).
 BOOSTER_SLOTS = [("epic", "ultimate"), ("rare",), ("rare",)]
 FREE_PACK_CARDS = 3         # the free daily pack: three random cards, any of which can be a Skylander
 # The store's packs: item id -> (price in coins, cards inside). Prices are ours (the real ones were in dollars).
@@ -1073,23 +1092,23 @@ def buy_pack(state, item):
 def free_pack_available(state):
     if "free_pack" in state and "free_pack_at" not in state:    # an earlier save: a date, not a time
         state["free_pack_at"] = time.time() if state["free_pack"] == date.today().isoformat() else 0
-    return time.time() >= state.get("free_pack_at", 0) + COOLDOWN_SECONDS
+    return time.time() >= state.get("free_pack_at", 0) + FREE_PACK_COOLDOWN
 
 
 def free_pack_status(state):
-    later = int(state.get("free_pack_at", 0) + COOLDOWN_SECONDS)
+    later = int(state.get("free_pack_at", 0) + FREE_PACK_COOLDOWN)
     if free_pack_available(state):
-        later = int(time.time()) + COOLDOWN_SECONDS
+        later = int(time.time()) + FREE_PACK_COOLDOWN
     return {"available": free_pack_available(state), "nextPayout": later, "alertTime": later,
             "reminderTime": later}
 
 
 def claim_free_pack(state):
-    """One free pack of FREE_PACK_CARDS cards every COOLDOWN_SECONDS. The reply layout is a guess (like a purchase)."""
+    """One free pack of FREE_PACK_CARDS cards every FREE_PACK_COOLDOWN. The reply layout is a guess (like a purchase)."""
     if not free_pack_available(state):
         return {}
     state["free_pack_at"] = time.time()
-    details = open_pack(state, FREE_PACK_CARDS, True)
+    details = open_pack(state, FREE_PACK_CARDS, True, foils=True)
     reward_id = str(uuid.uuid4())
     # The game's code has CallReceiveFreePackCards, then OnFreePackLockerFinished: the cards probably reach
     # the screen through the locker, and the reply probably carries the next free-pack status (the first
