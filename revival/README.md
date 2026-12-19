@@ -130,7 +130,8 @@ tested here.
 Scanning without a key: while the game is running, open http://127.0.0.1:8080/scan in a browser on
 this PC. It reads the card's printed name from the webcam with the text reader built into Windows
 (`scan.html`, `scan.py`, `ocr.ps1`) and registers it like a new printed card (each press counts as another copy, so it raises the level). Restart the game to see it.
-Tested with cards cropped from game screenshots, not yet with a webcam and printed cards.
+Tested with cards cropped from game screenshots, and on 2026-12-19 with the webcam: it read a printed Anvilite the game's own scanner would not recognise.
+Some cards the game's own scanner never recognises although they have a scan target: Anvilite (`flick_en_standard`, the card's old name) would not scan as a printed card or as a bright picture on a phone (2026-12-19), while other cards scanned at once. Add such a card with this page (type its name and press Add).
 
 Switched off or not working:
 - The game's own SCAN button, unless you set up your own key (see above): the built-in Vuforia
