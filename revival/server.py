@@ -444,6 +444,12 @@ def ticket_inventory(state):
             **{f"{r}Tickets": n for r, n in tickets(state).items()}}
 
 
+# The kind of the next ticket is drawn at random each time one is earned: a forum post (2016) says "when you get
+# it the next one rolls", and a video went from an ultimate ticket to a rare one. "You can get ultimates but you
+# need to fill it up quite a few times", so the rarer kinds come less often (the weights are a guess).
+NEXT_TICKET_WEIGHTS = {"common": 40, "rare": 30, "epic": 20, "ultimate": 10}
+
+
 def add_ticket_points(state, points):
     """Fill the meter; each time it is full, the next ticket in the cycle is earned."""
     state["ticket_points"] = state.get("ticket_points", 0) + points
@@ -451,7 +457,7 @@ def add_ticket_points(state, points):
         state["ticket_points"] -= TICKET_METER
         kind = state.get("next_ticket", FIRST_NEXT_TICKET)
         tickets(state)[kind] = tickets(state).get(kind, 0) + 1
-        state["next_ticket"] = RARITIES[(RARITIES.index(kind) + 1) % len(RARITIES)]   # the cycle is a guess
+        state["next_ticket"] = random.choices(RARITIES, [NEXT_TICKET_WEIGHTS[r] for r in RARITIES])[0]
 
 
 def spend_ticket(state, def_id, wanted=None):

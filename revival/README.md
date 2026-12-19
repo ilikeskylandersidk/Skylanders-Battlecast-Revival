@@ -163,7 +163,7 @@ Silver and gold scans: the scanner may not recognise holo, silver or gold printe
 
 ## Magic ticket meter (scanning)
 
-Scanning a new epic card fills a quarter of the ticket meter and an ultimate card a half (`SCAN_POINTS`, `TICKET_METER` in `server.py`; both are guesses, the meter is sent to the game as a fraction from 0 to 1). A full meter earns a ticket.
+Scanning a new epic card fills a quarter of the ticket meter and an ultimate card a half (`SCAN_POINTS`, `TICKET_METER` in `server.py`; both are guesses, the meter is sent to the game as a fraction from 0 to 1). A full meter earns a ticket. The first ticket is an ultimate one; after each, the next kind is drawn at random (`NEXT_TICKET_WEIGHTS`: common 40, rare 30, epic 20, ultimate 10, a guess), as a forum post said it "rolls" and a video went from an ultimate ticket to a rare one. In that video the original animated the earned ticket: the tube filled, "ULTIMATE TICKET" appeared with the ticket, then the tube emptied and the claw on top held the next (rare, blue) ticket.
 
 **Known difference from the original: the meter's fill animation is missing.** The progress does count and the tube shows it correctly after you leave and re-enter the scan screen (or open the store), but the tube does not animate while the card is being added. The server sends the game a `goldenpoints` reward in the locker (previous and new progress, ticket earned, next ticket); the game removes it without playing the animation, so the layout it expects is unknown. Redeeming a ticket for a card works (checked in game on 2026-12-19).
 
