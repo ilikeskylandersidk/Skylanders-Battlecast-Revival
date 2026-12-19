@@ -908,7 +908,7 @@ def spin(state, name):
     }
 
 
-BOOSTER_CARDS, BATTLE_PACK_CARDS = 8, 22   # the real pack sizes (two interviews); the cards are random here
+BOOSTER_CARDS, BATTLE_PACK_CARDS = 8, 22   # the real pack sizes (two interviews and the store screen)
 # The Booster Pack's guaranteed cards, from the store screen of the real game: "One Epic or Ultimate in
 # every pack", "2 Rare Cards", 8 cards in all, 500 coins. "Chance for Silver and Gold versions" is not made.
 BOOSTER_SLOTS = [("epic", "ultimate"), ("rare",), ("rare",)]
@@ -980,11 +980,51 @@ def purchase(state, price, cards, details):
     return {"currentRewardId": reward_id, "unopenedRewards": {reward_id: reward(details)}}
 
 
+# The two Battle Packs, from a store screenshot of the real game ("22-CARD BATTLE PACKS. INCLUDED INSIDE: SPYRO,
+# SNAP SHOT, AND STORMBLADE CHARACTER CARDS, +2 EPIC OR ULTIMATE CARDS, +4 RARE CARDS, +3 FIXED SPELL CARDS"); the
+# second pack's three Skylanders are on its own page. The rest of the 22 (10 cards) is random. Which spells are
+# "fixed" is not known: here one spell of each of the pack's Skylanders, always the same (the cheapest common one).
+BATTLE_PACK_HEROES = {
+    "1": ["34bbc5b7-d8f5-4083-a483-2b17c18fe42f", "676b2e66-aded-4232-8919-deb8ec0ad8fb",
+          "91562cde-4fb1-4573-8577-7138a61f5c5c"],      # Spyro, Snap Shot, Stormblade
+    "2": ["253bbb34-e9f7-4aeb-ba75-b799f67cb382", "69ce4f93-3e4e-4018-9773-0c2873fda0ff",
+          "70b05500-b389-4928-a214-fe77693e1818"],      # Smash Hit, Trigger Happy, Hex
+}
+BATTLE_PACK_SLOTS = [("epic", "ultimate")] * 2 + [("rare",)] * 4
+
+
+def fixed_spell(hero):
+    """The Battle Pack's fixed spell for a Skylander: its cheapest common spell (a guess)."""
+    spells = [i for i in shop_cards() if hero in (CARDS[i].get("LimitedToCharacter") or [])
+              and CARDS[i].get("CardType") in ("OffensiveSpell", "DefensiveSpell")]
+    spells.sort(key=lambda i: (rarity_of(i) != "common", CARDS[i].get("GemCost", 0), CARDS[i].get("CardName", "")))
+    return spells[0] if spells else None
+
+
+def open_battle_pack(state, heroes):
+    """The pack's three Skylanders (new ones unlocked, owned ones levelled up), their fixed spells, then
+    2 epic or ultimate, 4 rare and random cards up to BATTLE_PACK_CARDS."""
+    entries = []
+    for hero in heroes:
+        if not owns_character(state, hero):
+            unlock(state, hero)
+        elif state.get("levels", {}).get(hero, 1) < MAX_LEVEL:
+            level_up(state, hero)
+        entries.append({"character": card_instance(hero, state)})
+    spells = [c for c in map(fixed_spell, heroes) if c]
+    grant_cards(state, spells)
+    entries += [{"card": card_instance(c, state)} for c in spells]
+    rest = open_pack(state, BATTLE_PACK_CARDS - len(entries), skylanders=False, slots=BATTLE_PACK_SLOTS)
+    return {"cards": entries + rest["cards"]}
+
+
 def buy_pack(state, item):
     price, count = PACKS[item]
     if state["coins"] < price:
         return {}
     # Shown one card at a time: the game's own pack-opening animation never finishes here.
+    if "battle" in item:
+        return purchase(state, price, [], open_battle_pack(state, BATTLE_PACK_HEROES[item[-1]]))
     slots = BOOSTER_SLOTS if item == "boosterpack" else None
     return purchase(state, price, [], open_pack(state, count, slots=slots))
 

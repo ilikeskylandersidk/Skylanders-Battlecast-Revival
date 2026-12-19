@@ -120,8 +120,9 @@ Most numbers come from gameplay videos of the original game on YouTube (from whe
   rare for 200, new ones at local midnight (the real reset time is unknown). On about 1 day in 20
   the third card is an epic for 750 coins (the price is from a screenshot, the chance is a guess).
   A card you already own at level 10 cannot be bought (it shows "unavailable"). Booster packs of 8
-  cards cost 500 coins and battle packs of 22 cost 1400 (the real battle pack price, seen in a YouTube gameplay video;
-  which cards come out is random).
+  cards cost 500 coins and battle packs of 22 cost 1400 (the real battle pack price, seen in a YouTube gameplay video).
+  Battle Pack 1 always has Spyro, Snap Shot and Stormblade, Battle Pack 2 Smash Hit, Trigger Happy and Hex, plus
+  2 epic or ultimate, 4 rare, 3 fixed spell and 10 random cards, as the real store page lists.
 - **Duplicates:** a duplicate card or Skylander from a pack, the store or a scan levels it up (to 10).
 - **Quests:** three a day, drawn from a list: the first-day "Complete Advanced Training" (it appears
   once basic training is done and its reward is the pack above), spin the wheel (50 coins), buy in
