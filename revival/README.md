@@ -103,8 +103,7 @@ ultimate cards (and, in the real game, by buying coins, which is blocked here). 
 one ticket of common, rare, epic or ultimate rarity; a ticket unlocks or levels a card of that
 rarity or lower. The four counts are in `save.json` under `tickets`, the meter under `ticket_points`
 and `next_ticket`, sent by `goldentickets/inventory` (and in the player data). Redeeming goes through
-`commerce/goldenticket/purchase/...` (the game's `RedeemTicketPostRequest`; the path is in the game's code, the body's layout
-is guessed and unverified). The TICKET INFO popup uses the real text. **Guesses:** the meter size `TICKET_METER` (100), points per
+`commerce/goldenticket/purchase/...` (the game's `RedeemTicketPostRequest`; the path holds the card's id and the body is `{"rarity": "ultimate"}`, the ticket spent; confirmed in game on 2026-12-19, an ultimate ticket unlocked the rare card Stoke the Flame). The TICKET INFO popup uses the real text. **Guesses:** the meter size `TICKET_METER` (100), points per
 scan `SCAN_POINTS` (epic 10, ultimate 25; only that ultimate gives more was seen), the order
 tickets are earned in (common, rare, epic, ultimate in turn, starting with ultimate), and that no
 reward notice is sent (the game's notice layout is unknown). Their constants are near the top of `server.py`.
@@ -158,7 +157,7 @@ without testing.
 
 Scanning a new epic card fills a quarter of the ticket meter and an ultimate card a half (`SCAN_POINTS`, `TICKET_METER` in `server.py`; both are guesses, the meter is sent to the game as a fraction from 0 to 1). A full meter earns a ticket.
 
-**Known difference from the original: the meter's fill animation is missing.** The progress does count and the tube shows it correctly after you leave and re-enter the scan screen (or open the store), but the tube does not animate while the card is being added. The server sends the game a `goldenpoints` reward in the locker (previous and new progress, ticket earned, next ticket); the game removes it without playing the animation, so the layout it expects is unknown. Redeeming a ticket for a card is not tested yet.
+**Known difference from the original: the meter's fill animation is missing.** The progress does count and the tube shows it correctly after you leave and re-enter the scan screen (or open the store), but the tube does not animate while the card is being added. The server sends the game a `goldenpoints` reward in the locker (previous and new progress, ticket earned, next ticket); the game removes it without playing the animation, so the layout it expects is unknown. Redeeming a ticket for a card works (checked in game on 2026-12-19).
 
 **You do not need physical cards to scan.** The scanner recognises a card's artwork, so a picture of the card works just as well as the real card: hold up a phone or screen showing it, or a printout (a screen's serial notches cannot be read, which `ALLOW_REPEAT_SCANS = True` allows for). This also means cards that were never printed still work, as long as the game has a scan target for them (`artargets` in `gamedata.json`: 247 of the 309 collectable cards have one). The game's data does not say which cards were really printed; for example Atlas of Ages (ultimate) has a target although we do not know that it was ever printed.
 
