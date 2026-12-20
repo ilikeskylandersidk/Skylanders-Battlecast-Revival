@@ -11,7 +11,7 @@ A stand-in server and patcher that lets Skylanders Battlecast (version 1.4.1187)
 single-player in BlueStacks 5, after its official servers were shut down.
 
 This is a fan project, not affiliated with or endorsed by Activision. Skylanders and Battlecast
-belong to their owners. **No game files are included.** You need your own copy of the game.
+belong to their owners. You need your own copy of the game.
 
 ## What you need
 
