@@ -45,10 +45,11 @@ belong to their owners. **No game files are included.** You need your own copy o
 
 ## What works
 
-Story missions, collection, decks, quests, the daily spin, a coin store, card scanning (needs
-your own Vuforia key, see below) and levelling up cards with coins. The patched game blocks
-real-money purchases. Versus, friends, golden tickets and achievements do not work. Mission
-briefings are blank.
+Story missions with their names, briefings and battle rules, collection, decks, quests, the daily
+spin, a coin store with a free pack, card scanning (needs your own Vuforia key, see below), magic
+tickets (the meter fills by scanning epic and ultimate cards, and a ticket unlocks or levels up a
+card), levelling up cards with coins, and silver and gold cards. The patched game blocks real-money
+purchases. Versus, friends and achievements do not work.
 
 ### Scanning real cards
 
@@ -98,8 +99,10 @@ instead and adds a copy.
 
 ### Levelling up
 
-LEVEL UP in the Collection costs coins, levels 1 to 10. The prices are best guesses, not the
-game's real values: edit `LEVEL_PRICE` and `MAX_LEVEL` in `revival\server.py` to change them.
+LEVEL UP in the Collection costs coins or a magic ticket, levels 1 to 20. A card turns silver at
+level 10 and gold at level 20. The prices (100 coins for a common, 150 for a rare, 600 for an
+ultimate, from gameplay videos; 200 for an epic is a guess) are flat per level: edit `LEVEL_PRICE`
+and `MAX_LEVEL` in `revival\server.py` to change them.
 
 `effect_text.json` holds names and descriptions for villain cards and effects, worded by this
 project from what each one does. They are not the game's original text.
@@ -114,8 +117,8 @@ Most numbers come from gameplay videos of the original game on YouTube (from whe
 - **Daily spin:** 10 slots (50 or 20 coins, single cards, three packs of 8). The order was read from a
   screenshot. One free spin, then the next one 12 hours later (a guess). Until then you can spin
   again for 50 coins a spin. The 5th day in a row is a super spin with cards of every rarity and a pack.
-- **Free pack:** 3 random cards (a card can be a Skylander), then 12 hours until the next one (the interval is a guess, and the
-  reply format of this request is unconfirmed).
+- **Free pack:** 3 random cards (a card can be a Skylander), then 4 hours until the next one (as a
+  YouTube gameplay video showed right after claiming; the reply format of this request is unconfirmed).
 - **Store (coins):** three featured cards a day, always a common for 5 coins, a common for 25 and a
   rare for 200, new ones at local midnight (the real reset time is unknown). On about 1 day in 20
   the third card is an epic for 750 coins (the price is from a screenshot, the chance is a guess).
@@ -125,6 +128,7 @@ Most numbers come from gameplay videos of the original game on YouTube (from whe
   2 epic or ultimate, 4 rare, 3 fixed spell and 10 random cards, as the real store page lists. Battle Pack 2's
   fixed spells (Concussion, Jackpot!, Impending Doom) are from a YouTube video; Battle Pack 1's are a guess.
 - **Duplicates:** a duplicate card or Skylander from a pack, the store or a scan levels it up (to 10).
+  From level 10 on, a duplicate from a pack or the wheel gives 60 coins instead (120 for a gold card).
 - **Quests:** three a day, drawn from a list: the first-day "Complete Advanced Training" (it appears
   once basic training is done and its reward is the pack above), spin the wheel (50 coins), buy in
   the store (50) and, from the second day on, "win a story mission" (150, a guess). The real game's
@@ -133,7 +137,8 @@ Most numbers come from gameplay videos of the original game on YouTube (from whe
   We added KO 5 enemies (40), Do 3000 damage (50), Heal 1000 health (50) and Play 5 cards that cost
   5 Energy (40); those four rewards are guesses. After each battle the server reads the game's match
   record: wins count only when you win, and card plays, KOs, damage and healing count win or lose.
-  Checked in real Fire Realm battles on 2026-12-18. Details are in `revival\README.md`.
+  Checked in real Fire Realm battles on 2026-12-18. A finished quest shows once, as QUEST COMPLETE,
+  and then leaves the quest screen. Details are in `revival\README.md`.
 - **Auto Fill:** with only the 30 starter cards it lists them all, one copy each, by cost and name. With
   element cards the rule is a guess (10 element-less cards, 20 of the team's elements, in a fixed order).
 - **Card opening animations are not accurate:** the original shows a pack's cards in a row; here the cards appear one at a time as you tap (the free pack in the store shows nothing there and the cards show up on the main menu after you leave the store; the Advanced Training pack is also shown one card at a time). The animations differ, but every card and Skylander is still added to your collection and its levels and coins are right. The new-Skylander animation after a scan does play.
