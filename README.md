@@ -44,7 +44,7 @@ belong to their owners. You need your own copy of the game.
 - Story missions
 - Collection and decks
 - Quests and the daily spin
-- Coin store with a free pack
+- Store
 - Card scanning (needs your own Vuforia key, see below)
 - Magic tickets
 - Levelling up cards, with silver and gold looks
