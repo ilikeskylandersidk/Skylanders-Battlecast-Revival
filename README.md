@@ -42,7 +42,6 @@ belong to their owners. You need your own copy of the game.
 ## What works
 
 - Story missions
-- Collection and decks
 - Quests and the daily spin
 - Store
 - Card scanning (needs your own Vuforia key, see below)
