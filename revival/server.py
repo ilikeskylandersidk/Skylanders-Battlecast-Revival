@@ -1022,7 +1022,10 @@ BOOSTER_CARDS, BATTLE_PACK_CARDS = 8, 22   # the real pack sizes (two interviews
 BOOSTER_SLOTS = [("epic", "ultimate"), ("rare",), ("rare",)]
 # The other 5 are commons ("each Booster Pack contains 5 Commons, 2 Rares, and 1 Epic/Ultimate", a 2016 forum post;
 # a battle pack's 16 random cards are two boosters' worth). A Skylander can still take one of those places.
-FREE_PACK_CARDS = 3         # the free daily pack: three random cards, any of which can be a Skylander
+FREE_PACK_CARDS = 3         # the free daily pack: one rare and two commons; a common can be a Skylander instead
+# The rare is an epic now and then (FREE_PACK_EPIC_CHANCE). Both the split and the chance are guesses (2026-12-20):
+# with three cards of any rarity about one card in five was an epic, too generous for a free pack.
+FREE_PACK_EPIC_CHANCE = 0.08
 # The store's packs: item id -> (price in coins, cards inside). Prices are ours (the real ones were in dollars).
 PACKS = {"battlepack1": (1400, BATTLE_PACK_CARDS), "battlepack2": (1400, BATTLE_PACK_CARDS), "boosterpack": (500, BOOSTER_CARDS),
          "10_battle_pack_1": (1400, BATTLE_PACK_CARDS), "10_battle_pack_2": (1400, BATTLE_PACK_CARDS)}
@@ -1162,7 +1165,8 @@ def claim_free_pack(state):
     if not free_pack_available(state):
         return {}
     state["free_pack_at"] = time.time()
-    details = open_pack(state, FREE_PACK_CARDS, True, foils=True)
+    top = ("epic",) if random.random() < FREE_PACK_EPIC_CHANCE else ("rare",)
+    details = open_pack(state, FREE_PACK_CARDS, True, slots=[top], foils=True, fill=("common",))
     reward_id = str(uuid.uuid4())
     # The game's code has CallReceiveFreePackCards, then OnFreePackLockerFinished: the cards probably reach
     # the screen through the locker, and the reply probably carries the next free-pack status (the first
@@ -1173,7 +1177,8 @@ def claim_free_pack(state):
             "unopenedRewards": {reward_id: reward(details)},
             # The store's own 3-card row did not appear with the wrapped entries ({"card": ...}) of the
             # first try, so the cards are now plain card instances, the layout playerdata uses (a guess).
-            "cards": [e["card"] for e in details["cards"]]}
+            # A Skylander comes as a "character" entry; reading only "card" crashed the claim when one was drawn.
+            "cards": [e.get("card") or e.get("character") for e in details["cards"]]}
 
 
 def buy_featured(state, card):

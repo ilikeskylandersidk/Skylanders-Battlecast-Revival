@@ -116,7 +116,7 @@ Most numbers come from gameplay videos of the original game on YouTube (from whe
 - **Daily spin:** 10 slots (50 or 20 coins, single cards, three packs of 8). The order was read from a
   screenshot. One free spin, then the next one 12 hours later (a guess). Until then you can spin
   again for 50 coins a spin. The 5th day in a row is a super spin with cards of every rarity and a pack.
-- **Free pack:** 3 random cards (a card can be a Skylander), then 4 hours until the next one (as a
+- **Free pack:** 3 cards, one rare (an epic 8% of the time, a guess) and two commons (either can be a Skylander), then 4 hours until the next one (as a
   YouTube gameplay video showed right after claiming; the reply format of this request is unconfirmed).
 - **Store (coins):** three featured cards a day, always a common for 5 coins, a common for 25 and a
   rare for 200, new ones at local midnight (the real reset time is unknown). On about 1 day in 20
