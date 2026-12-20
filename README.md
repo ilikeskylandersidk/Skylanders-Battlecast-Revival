@@ -34,22 +34,21 @@ belong to their owners. **No game files are included.** You need your own copy o
        py -I revival\patch_apk.py Skylanders-Battlecast-v1-4-1187.apk
        py -I revival\extract_data.py Skylanders-Battlecast-v1-4-1187.apk com.activision.skylanders.battlecast.sl\main.1187.com.activision.skylanders.battlecast.sl.obb
 
-3. Optional: get card descriptions from a fan website. Without this, many cards have no
-   description.
-
-       py -I revival\fetch_card_text.py
-
-4. In BlueStacks, switch on Settings > Advanced > Android Debug Bridge, then close BlueStacks.
-5. Double-click `revival\Play Battlecast.bat`. The first run installs the game and takes a few
+3. In BlueStacks, switch on Settings > Advanced > Android Debug Bridge, then close BlueStacks.
+4. Double-click `revival\Play Battlecast.bat`. The first run installs the game and takes a few
    minutes.
 
 ## What works
 
-Story missions with their names, briefings and battle rules, collection, decks, quests, the daily
-spin, a coin store with a free pack, card scanning (needs your own Vuforia key, see below), magic
-tickets (the meter fills by scanning epic and ultimate cards, and a ticket unlocks or levels up a
-card), levelling up cards with coins, and silver and gold cards. The patched game blocks real-money
-purchases. Versus, friends and achievements do not work.
+- Story missions
+- Collection and decks
+- Quests and the daily spin
+- Coin store with a free pack
+- Card scanning (needs your own Vuforia key, see below)
+- Magic tickets
+- Levelling up cards, with silver and gold looks
+
+Real-money purchases are blocked. Versus, friends and achievements do not work.
 
 ### Scanning real cards
 
