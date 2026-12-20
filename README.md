@@ -53,7 +53,7 @@ Real-money purchases are blocked. Versus, friends and achievements do not work.
 
 ### Scanning real cards
 
-The game's own SCAN screen works if you bring your own Vuforia licence key (the built-in one was
+The game's own Cards to Life screen works if you bring your own Vuforia licence key (the built-in one was
 canceled). You start with a small starter set of Skylanders and cards; scanning a Skylander card
 unlocks that Skylander, and each new printed spell or item card adds one copy (up to ten).
 
@@ -82,7 +82,7 @@ Then:
 2. Build the scan version: `py -I revival\patch_apk.py Skylanders-Battlecast-v1-4-1187.apk --scan`
    (writes `Battlecast-scan.apk`).
 3. Start with `Play Battlecast.bat`. When both files exist, it installs that version and puts your
-   key into the scan screen. Otherwise SCAN stays off.
+   key into the Cards to Life screen. Otherwise Cards to Life stays off.
 4. BlueStacks mirrors its camera picture by default, and no card matches then. Close BlueStacks and
    in `C:\ProgramData\BlueStacks_nxt\bluestacks.conf` set `camera_backend="ffmpeg"` and
    `camera_device="<your camera's name>"` for your instance.
@@ -93,7 +93,7 @@ level. Set it to `False` if you want each real printed card to count only once.
 Playing the new-Skylander tunnel animation needs the server's `device_quality` to be `hq` (it is), and
 the **Quick Mode** switch on the scan screen set to off; Quick Mode skips the tunnel.
 
-The camera can take about 10 seconds to start after you press SCAN. Without a key,
+The camera can take about 10 seconds to start after you press Cards to Life. Without a key,
 `http://127.0.0.1:8080/scan` (while the game runs) reads a card's printed name from a webcam
 instead and adds a copy.
 
