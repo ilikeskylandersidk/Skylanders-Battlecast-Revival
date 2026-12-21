@@ -37,7 +37,9 @@ belong to their owners. You need your own copy of the game.
 3. In BlueStacks, switch on Settings > Advanced > Android Debug Bridge, then close BlueStacks.
 4. Double-click `revival\Play Battlecast.bat`. The first run installs the game and takes a few
    minutes.
-5. Optional: to scan cards, follow [Scanning real cards](#scanning-real-cards) below.
+5. Optional: double-click `revival\Make desktop shortcut.bat` once to get a Battlecast shortcut on
+   your desktop. Run it again if you move the folder.
+6. Optional: to scan cards, follow [Scanning real cards](#scanning-real-cards) below.
 
 ## What works
 

@@ -7,6 +7,8 @@
 3. In BlueStacks 5, go to Settings > Advanced and turn on Android Debug Bridge, then close BlueStacks.
 4. Double-click `revival\Play Battlecast.bat`. No window stays open: it runs in the background and stops
    when you close BlueStacks.
+5. Optional: double-click `revival\Make desktop shortcut.bat` once. It puts a Battlecast shortcut
+   (to `Play Battlecast.bat`) on your desktop. Run it again if you move the folder.
 
 The first run installs the game and copies the game data, so it takes a few minutes.
 The launcher expects BlueStacks in its default folder. A 32-bit Android 7 (Nougat) instance
