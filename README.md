@@ -1,4 +1,4 @@
-**THIS PROJECT WAS FULLY MADE BY CLAUDE AI, AND TESTED BY ME IN THE GAME**
+> **This project was made by Claude AI and play tested by me.**
 
 <p align="center">
   <img src="images/slideshow.webp" width="800" alt="Gameplay, island map and store">
