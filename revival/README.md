@@ -9,6 +9,14 @@
    when you close BlueStacks.
 5. Optional: double-click `revival\Make desktop shortcut.bat` once. It puts a Battlecast shortcut
    (to `Play Battlecast.bat`) on your desktop. Run it again if you move the folder.
+6. Optional: `Options.bat` opens a small window with Music and Sound effects switches. The game has no
+   sound settings of its own, so `options.py` renames the game's sound files in BlueStacks' storage to
+   `*.off` (and back) over ADB: the 17 streamed music tracks, or every other sound bank, including the
+   `English(US)` folder with the menu buttons, spells and voices (not `Init.bnk`). The game reads them as
+   it starts, so a change shows after a restart; missing banks only log warnings. Checked in BlueStacks
+   on 2026-12-21: each switch silences its sounds and leaves the other; with effects off, battles play
+   silently (voices too, such as Buzz's) and without errors. The choice is kept in
+   `options.json`, and `Play Battlecast.bat` applies it each time it starts the game.
 
 The first run installs the game and copies the game data, so it takes a few minutes.
 The launcher expects BlueStacks in its default folder. A 32-bit Android 7 (Nougat) instance

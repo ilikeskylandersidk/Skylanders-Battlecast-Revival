@@ -39,7 +39,8 @@ belong to their owners. You need your own copy of the game.
    minutes.
 5. Optional: double-click `revival\Make desktop shortcut.bat` once to get a Battlecast shortcut on
    your desktop. Run it again if you move the folder.
-6. Optional: to scan cards, follow [Scanning real cards](#scanning-real-cards) below.
+6. Optional: to switch off the music or the sound effects, double-click `revival\Options.bat`.
+7. Optional: to scan cards, follow [Scanning real cards](#scanning-real-cards) below.
 
 ## What works
 

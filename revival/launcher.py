@@ -248,6 +248,8 @@ def main():
         if not device.link_server():
             raise SystemExit("The game cannot reach the server. Close other BlueStacks "
                              "windows and Android devices, then run this again.")
+        import options      # the Music and Sound effects switches from Options.bat
+        options.apply_sound(device)
         device.run("shell", "monkey", "-p", PACKAGE,
                    "-c", "android.intent.category.LAUNCHER", "1")
         print("Game started. The server stays on until BlueStacks is closed.")
