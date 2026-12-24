@@ -52,8 +52,8 @@ Tested on a Pixel 4a (5G) with Android 11: the game reaches the main menu and sc
 The game is 32-bit (`armeabi-v7a`), so the phone must still run 32-bit apps. Many newer phones, such
 as the Pixel 7 and later, cannot.
 
-On the PC you need steps 1 and 2 of [BlueStacks set up](#bluestacks-set-up) (and the scan build from
-[Scanning real cards](#scanning-real-cards) if you want Cards to Life), plus `adb` from Google's
+On the PC you need steps 1 and 2 of [BlueStacks set up](#bluestacks-set-up) (and, if you want Cards to Life,
+step 1 of [Scanning on an Android phone](#scanning-on-an-android-phone)), plus `adb` from Google's
 [Platform Tools](https://developer.android.com/tools/releases/platform-tools). BlueStacks is not needed.
 
 1. On the phone, switch on **Developer options > USB debugging**, plug it into the PC and allow the
@@ -97,27 +97,20 @@ Good to know:
 - The phone keeps its own progress (`battlecast/save.json` in Termux), separate from the PC's.
 - To update, repeat step 4 (it leaves your progress alone), then restart the phone or stop the server
   with `pkill -f battlecast/server.py` in Termux and start it again. Close the game too.
-- If Cards to Life shows no picture, allow the camera for Battlecast in the phone's app settings.
-- The webcam page at `/scan` that reads a card's name needs Windows, so it does not work on a phone.
 
-## What works
-
-- Story missions
-- Quests and the daily spin
-- Store
-- Card scanning (needs your own Vuforia key, see below)
-- Magic tickets
-- Levelling up cards, with silver and gold looks
-
-Real-money purchases are blocked. Versus, friends and achievements do not work.
-
-### Scanning real cards
+## Scanning real cards
 
 The game's own Cards to Life screen works if you bring your own Vuforia licence key (the built-in one was
 canceled). You start with a small starter set of Skylanders and cards; scanning a Skylander card
 unlocks that Skylander, and each new printed spell or item card adds one copy (up to ten).
 
-#### Getting a Vuforia key
+Repeat scans: `ALLOW_REPEAT_SCANS` in `revival\server.py` is `True` here, so any scan counts: the
+same printed card again, or a card whose edge the camera could not read, unlocks it or raises its
+level. Set it to `False` if you want each real printed card to count only once.
+Playing the new-Skylander tunnel animation needs the server's `device_quality` to be `hq` (it is), and
+the **Quick Mode** switch on the scan screen set to off; Quick Mode skips the tunnel.
+
+### Getting a Vuforia key
 
 Vuforia is the augmented-reality library the game uses to recognise the card pictures. You need a
 free licence key of your own:
@@ -130,13 +123,13 @@ free licence key of your own:
    `set_vuforia_key.py` refuses anything shorter than 300 characters or not starting with `A`, so
    a half-copied key is caught before the game starts.
 4. Do not post the key or commit it. `.gitignore` lists `revival/vuforia_key.txt` and the key only goes into a
-   file on your PC and BlueStacks.
+   file on your PC and into the game on BlueStacks or your phone.
 
 The portal's menus change from time to time, so the names above may differ a little. Whether every
 newly issued development key works with the (old) Vuforia version inside the game has not been
 tested here.
 
-Then:
+### Scanning on BlueStacks
 
 1. Save your Vuforia licence key as `revival\vuforia_key.txt`. It never leaves your PC.
 2. Build the scan version: `py -I revival\patch_apk.py Skylanders-Battlecast-v1-4-1187.apk --scan`
@@ -147,15 +140,33 @@ Then:
    in `C:\ProgramData\BlueStacks_nxt\bluestacks.conf` set `camera_backend="ffmpeg"` and
    `camera_device="<your camera's name>"` for your instance.
 
-Repeat scans: `ALLOW_REPEAT_SCANS` in `revival\server.py` is `True` here, so any scan counts: the
-same printed card again, or a card whose edge the camera could not read, unlocks it or raises its
-level. Set it to `False` if you want each real printed card to count only once.
-Playing the new-Skylander tunnel animation needs the server's `device_quality` to be `hq` (it is), and
-the **Quick Mode** switch on the scan screen set to off; Quick Mode skips the tunnel.
-
 The camera can take about 10 seconds to start after you press Cards to Life. Without a key,
 `http://127.0.0.1:8080/scan` (while the game runs) reads a card's printed name from a webcam
 instead and adds a copy.
+
+### Scanning on an Android phone
+
+1. Before you run the phone install script, save your key as `revival\vuforia_key.txt` and build the scan
+   version: `py -I revival\patch_apk.py Skylanders-Battlecast-v1-4-1187.apk --scan`.
+2. Follow [Android phones set up](#android-phones-set-up). The install script then installs the scan version
+   and puts your key into the Cards to Life screen. If you set the phone up without a key, run the script
+   (step 2 there) again.
+3. In the game, press **Cards to Life**, allow the camera if asked, and point the phone at the card.
+
+The BlueStacks camera settings above do not apply to a phone. If Cards to Life shows no picture, allow the
+camera for Battlecast in the phone's app settings. The `/scan` webcam page needs Windows, so it does not
+work on a phone.
+
+## What works
+
+- Story missions
+- Quests and the daily spin
+- Store
+- Card scanning (needs your own Vuforia key, see below)
+- Magic tickets
+- Levelling up cards, with silver and gold looks
+
+Real-money purchases are blocked. Versus, friends and achievements do not work.
 
 ### Levelling up
 
