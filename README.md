@@ -8,7 +8,8 @@
 # Battlecast single-player revival
 
 A stand-in server and patcher that lets Skylanders Battlecast (version 1.4.1187) run
-single-player in BlueStacks 5, after its official servers were shut down.
+single-player in BlueStacks 5 or on some [Android phones](#android-phones), after its official servers
+were shut down.
 
 This is a fan project, not affiliated with or endorsed by Activision. Skylanders and Battlecast
 belong to their owners. You need your own copy of the game.
@@ -41,6 +42,63 @@ belong to their owners. You need your own copy of the game.
    your desktop. Run it again if you move the folder.
 6. Optional: to switch off the music or the sound effects, double-click `revival\Options.bat`.
 7. Optional: to scan cards, follow [Scanning real cards](#scanning-real-cards) below.
+
+## Android phones
+
+The patched game also runs on an Android phone by itself. The server runs on the phone in
+[Termux](https://github.com/termux/termux-app), so the PC is only needed to set it up and to update it.
+Tested on a Pixel 4a (5G) with Android 11: the game reaches the main menu and scans a printed card.
+
+The game is 32-bit (`armeabi-v7a`), so the phone must still run 32-bit apps. Many newer phones, such
+as the Pixel 7 and later, cannot.
+
+On the PC you need steps 1 and 2 of [Set up](#set-up) (and the scan build from
+[Scanning real cards](#scanning-real-cards) if you want Cards to Life), plus `adb` from Google's
+[Platform Tools](https://developer.android.com/tools/releases/platform-tools). BlueStacks is not needed.
+
+1. On the phone, switch on **Developer options > USB debugging**, plug it into the PC and allow the
+   connection. `adb devices` shows the phone's serial number.
+2. Install the game and its data. This copies about 850 MB:
+
+       py -I revival\phone\install_phone.py adb <serial>
+
+   Give the full path to `adb.exe` in place of `adb` if it is not on your PATH.
+3. Install Termux from its GitHub releases: the `github-debug` `arm64-v8a` APK (tested with v0.118.3).
+   The next step needs this debug build. Play Protect may warn about it. Open Termux once and run:
+
+       pkg install python
+
+4. Copy the server to the phone, from the folder that holds `revival`:
+
+       adb shell mkdir -p /data/local/tmp/bc
+       adb push revival\server.py revival\scan.py revival\set_vuforia_key.py revival\gamedata.json revival\ui_text.json revival\card_text.json revival\card_names.json revival\effect_text.json revival\foil.html revival\scan.html /data/local/tmp/bc/
+       adb shell chmod -R a+rX /data/local/tmp/bc
+       adb shell run-as com.termux mkdir -p files/home/battlecast
+       adb shell run-as com.termux cp -r /data/local/tmp/bc/. files/home/battlecast/
+       adb shell rm -r /data/local/tmp/bc
+
+5. To play, start the server in Termux, then open Battlecast:
+
+       cd ~/battlecast && nohup python $HOME/battlecast/server.py --port 8080 > server.log 2>&1 &
+
+**One-tap start (optional).** Install [Termux:Widget](https://github.com/termux/termux-widget/releases)
+(the `github.debug` APK, tested with v0.15.0), then make a file `~/.shortcuts/Battlecast` in Termux with
+these lines and run `chmod 700 ~/.shortcuts/Battlecast`:
+
+    #!/data/data/com.termux/files/usr/bin/bash
+    pgrep -f battlecast/server.py >/dev/null || (cd ~/battlecast && nohup python $HOME/battlecast/server.py --port 8080 > server.log 2>&1 &)
+    am start -n com.activision.skylanders.battlecast.sl/com.unity3d.player.UnityPlayerNativeActivity >/dev/null 2>&1
+
+Add the Termux:Widget shortcut to the home screen and pick **Battlecast**. If tapping it does not open
+the game, allow Termux to display over other apps.
+
+Good to know:
+
+- The phone keeps its own progress (`battlecast/save.json` in Termux), separate from the PC's.
+- To update, repeat step 4 (it leaves your progress alone), then restart the phone or stop the server
+  with `pkill -f battlecast/server.py` in Termux and start it again. Close the game too.
+- If Cards to Life shows no picture, allow the camera for Battlecast in the phone's app settings.
+- The webcam page at `/scan` that reads a card's name needs Windows, so it does not work on a phone.
 
 ## What works
 

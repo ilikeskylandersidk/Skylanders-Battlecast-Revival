@@ -20,3 +20,6 @@ revival/vuforia_key.txt
 revival/ar_bundle.tmp
 
 revival/last_match.json
+
+# Phone setup: what was installed last
+revival/phone/installed.txt
