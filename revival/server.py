@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import sys
+import threading
 sys.path.insert(0, str(Path(__file__).parent))   # -I leaves this folder out
 import scan
 import set_vuforia_key
@@ -25,6 +26,7 @@ import set_vuforia_key
 HERE = Path(__file__).parent
 SAVE = HERE / "save.json"
 LOG = HERE / "requests.log"
+SAVE_LOCK = threading.Lock()
 
 GAME = json.loads((HERE / "gamedata.json").read_text(encoding="utf-8"))
 CARDS = {c["id"]: c for c in GAME["cards"].values()}
@@ -1586,7 +1588,12 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(raw) if raw else {}
         except json.JSONDecodeError:
             body = {}
+        # The game sends several requests at once (the end of a battle does). One at a time, or two of them
+        # write save.tmp together and leave a broken save.json that makes every later request fail.
+        with SAVE_LOCK:
+            self.answer(parts, raw, body)
 
+    def answer(self, parts, raw, body):
         path = parts.path.strip("/")
         reply = None
         state = load_save()
