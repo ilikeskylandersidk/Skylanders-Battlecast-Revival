@@ -47,7 +47,7 @@ belong to their owners. You need your own copy of the game.
 
 The patched game also runs on an Android phone by itself. The server runs on the phone in
 [Termux](https://github.com/termux/termux-app), so the PC is only needed to set it up and to update it.
-Tested on a Pixel 4a (5G) with Android 11: the game reaches the main menu and scans a printed card.
+Tested with Android 11: the game reaches the main menu and scans a printed card.
 
 The game is 32-bit (`armeabi-v7a`), so the phone must still run 32-bit apps. Many newer phones, such
 as the Pixel 7 and later, cannot.
