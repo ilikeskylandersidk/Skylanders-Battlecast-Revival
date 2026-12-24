@@ -8,7 +8,7 @@
 # Battlecast single-player revival
 
 A stand-in server and patcher that lets Skylanders Battlecast (version 1.4.1187) run
-single-player in BlueStacks 5 or on some [Android phones](#android-phones), after its official servers
+single-player in BlueStacks 5 or on some [Android phones](#android-phones-set-up), after its official servers
 were shut down.
 
 This is a fan project, not affiliated with or endorsed by Activision. Skylanders and Battlecast
@@ -22,7 +22,7 @@ belong to their owners. You need your own copy of the game.
 - A Java JDK (used once, to sign the patched APK).
 - The game's APK and its OBB file.
 
-## Set up
+## BlueStacks set up
 
 1. Put your files like this, next to the `revival` folder:
 
@@ -43,7 +43,7 @@ belong to their owners. You need your own copy of the game.
 6. Optional: to switch off the music or the sound effects, double-click `revival\Options.bat`.
 7. Optional: to scan cards, follow [Scanning real cards](#scanning-real-cards) below.
 
-## Android phones
+## Android phones set up
 
 The patched game also runs on an Android phone by itself. The server runs on the phone in
 [Termux](https://github.com/termux/termux-app), so the PC is only needed to set it up and to update it.
@@ -52,7 +52,7 @@ Tested on a Pixel 4a (5G) with Android 11: the game reaches the main menu and sc
 The game is 32-bit (`armeabi-v7a`), so the phone must still run 32-bit apps. Many newer phones, such
 as the Pixel 7 and later, cannot.
 
-On the PC you need steps 1 and 2 of [Set up](#set-up) (and the scan build from
+On the PC you need steps 1 and 2 of [BlueStacks set up](#bluestacks-set-up) (and the scan build from
 [Scanning real cards](#scanning-real-cards) if you want Cards to Life), plus `adb` from Google's
 [Platform Tools](https://developer.android.com/tools/releases/platform-tools). BlueStacks is not needed.
 
