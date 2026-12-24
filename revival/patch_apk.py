@@ -8,6 +8,7 @@ Changes, all inside Assembly-CSharp.dll:
   * the SCAN button on the main menu does nothing, unless --scan is given; that build is written
     to Battlecast-scan.apk and needs your own Vuforia key (see set_vuforia_key.py)
   * real-money purchases are blocked
+  * the coin store shows its coin packs from the server's text instead of waiting for Google Play
 """
 import argparse
 import base64
@@ -141,22 +142,24 @@ class Assembly:
         self.data[at:at + len(before)] = block + bytes(len(before) - len(block))
         return 0x70000000 | (at - start + len(after))
 
-    def set_body(self, method, code):
+    def set_body(self, method, code, max_stack=None):
         if method not in self.methods:
             raise ValueError(f"method not found: {method}")
         for rva in self.methods[method]:
             at = self.offset(rva)
+            room = self.data[at] >> 2 if self.data[at] & 3 == 2 else self.u32(at + 4)
+            if len(code) > room:
+                raise ValueError(f"{method}: new code does not fit")
             if self.data[at] & 3 == 2:          # tiny header
-                room = self.data[at] >> 2
                 header, body = bytes([len(code) << 2 | 2]), at + 1
             else:                               # fat header
                 room = self.u32(at + 4)
                 flags = self.u16(at) & ~0x8     # drop exception-handler sections
                 struct.pack_into("<H", self.data, at, flags)
                 struct.pack_into("<I", self.data, at + 4, len(code))
+                if max_stack:
+                    struct.pack_into("<H", self.data, at + 2, max_stack)
                 header, body = None, at + 12
-            if len(code) > room:
-                raise ValueError(f"{method}: new code does not fit")
             if header:
                 self.data[at:at + 1] = header
             self.data[body:body + room] = code + bytes(room - len(code))
@@ -182,7 +185,49 @@ def patch_dll(data, server, scan=False):
     # No real money: these are the game's only two calls that start a Google Play payment.
     dll.set_body("RealMoneyPurchaseBehavior::MakePurchase", RET)
     dll.set_body("UpsightOfferPurchaseListener::OnGameStateLoaded", RET)
+    # The coin store waits for Google Play to send the coin packs' names and prices. Google Play
+    # does not know this copy of the game and never answers, so the store says "loading_store"
+    # forever. Fill each pack in from the server's text instead (keys <product>_name, <product>price
+    # and <product>_description) and show the packs. They still buy nothing.
+    dll.set_body("RealMoneyStoreManager::Start", coin_store_start(), max_stack=8)
     return bytes(dll.data)
+
+
+def coin_store_start():
+    """New body for RealMoneyStoreManager::Start, made with the game's own tokens (version 1187)."""
+    op = lambda code, token: bytes([code]) + struct.pack("<I", token)
+    ldarg0, ldloc0, ldloc1, stloc0, stloc1 = b"\x02", b"\x06", b"\x07", b"\x0a", b"\x0b"
+    call, callvirt, ldfld, stfld, ldstr = 0x28, 0x6F, 0x7B, 0x7D, 0x72
+    products, item, count = op(ldfld, 0x04003735), op(callvirt, 0x0A0019F4), op(callvirt, 0x0A0019F6)
+    invoke, invoke_text = op(callvirt, 0x0A0019E9), op(callvirt, 0x0A0019F0)
+    product_id = op(ldfld, 0x0400372C)
+    game = op(ldfld, 0x0400373B)
+
+    def text(event, suffix):
+        # product.<event>.Invoke(LocalizationManager.Instance.GetLocalization(product.ProductId + suffix))
+        return (ldloc1 + op(ldfld, event) + op(call, 0x060024DF) + ldloc1 + product_id
+                + op(ldstr, suffix) + op(call, 0x0A000035) + op(callvirt, 0x060024E5) + invoke_text)
+
+    fill = (ldloc1 + op(ldfld, 0x0400372E) + invoke            # product.OnValidProductId.Invoke()
+            + text(0x04003730, 0x7001C0E7)                     # "_name"
+            + text(0x04003731, 0x7000BF1E)                     # "price"
+            + text(0x04003732, 0x7001089E))                    # "_description"
+    next_one = ldloc0 + b"\x17\x58" + stloc0                   # i++
+    body = (ldarg0 + products + ldloc0 + item + stloc1
+            + ldloc1 + b"\x14" + op(call, 0x0A00000B) + b"\x3A" + struct.pack("<i", len(fill))   # null: skip
+            + fill + next_one)
+    condition = ldloc0 + ldarg0 + products + count
+    loop = b"\x38" + struct.pack("<i", len(body)) + body + condition    # br to the condition
+    loop += b"\x3F" + struct.pack("<i", -(len(body) + len(condition) + 5))         # blt
+    code = (ldarg0 + op(call, 0x060027CD) + b"\x17" + op(callvirt, 0x060026DC)       # m_gameInstance =
+            + op(stfld, 0x0400373B)                            # GameApplication.FindConsumerGameInstance(true)
+            + b"\x16" + stloc0 + loop
+            + ldarg0 + op(ldfld, 0x04003737) + invoke          # OnValidMarketItemsFound.Invoke()
+            + ldarg0 + game + op(callvirt, 0x06002729)         # m_gameInstance.PlayerDataManager
+            + ldarg0 + b"\xFE\x06" + struct.pack("<I", 0x060047A2) + op(0x73, 0x0A00000D)
+            + op(callvirt, 0x06004107)                         # .PlayerDataInvalidated += UpdateCoinBalanceUi
+            + ldarg0 + op(call, 0x060047A2) + RET)             # UpdateCoinBalanceUi()
+    return code
 
 
 def java_tool(name):
