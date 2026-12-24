@@ -1604,11 +1604,15 @@ class Handler(BaseHTTPRequestHandler):
             reply = config(f"http://{self.headers.get('Host')}")
         elif path.startswith("api/"):
             key, _, rest = path[4:].partition("/")
+            before = json.dumps(state, sort_keys=True)
             try:
                 reply = route(self.command, key, rest.strip("/"), body, state)
             except (AttributeError, KeyError, TypeError) as error:
                 print("Bad request body:", error)
-            if reply is not None and self.command != "GET":
+            # A GET can change the save too: the mission list hands back the held-back pack notices
+            # (release_waiting_rewards). Saving only after POSTs lost that, and the Advanced Training
+            # pack never showed: its cards went straight into the collection.
+            if reply is not None and (self.command != "GET" or json.dumps(state, sort_keys=True) != before):
                 write_save(state)
 
         handled = reply is not None
