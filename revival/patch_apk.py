@@ -165,6 +165,22 @@ class Assembly:
             self.data[body:body + room] = code + bytes(room - len(code))
 
 
+    def replace_in_body(self, method, old, new, count):
+        """Replace the IL bytes old with new (same length) in a method body, exactly count times."""
+        if method not in self.methods:
+            raise ValueError(f"method not found: {method}")
+        for rva in self.methods[method]:
+            at = self.offset(rva)
+            if self.data[at] & 3 == 2:
+                body, size = at + 1, self.data[at] >> 2
+            else:
+                body, size = at + 12, self.u32(at + 4)
+            code = bytes(self.data[body:body + size])
+            if code.count(old) != count:
+                raise ValueError(f"{method}: expected {count} matches, found {code.count(old)}")
+            self.data[body:body + size] = code.replace(old, new)
+
+
 def patch_dll(data, server, scan=False):
     dll = Assembly(data)
     local = struct.pack("<I", dll.replace_url(OLD_URL, server))
@@ -190,6 +206,10 @@ def patch_dll(data, server, scan=False):
     # forever. Fill each pack in from the server's text instead (keys <product>_name, <product>price
     # and <product>_description) and show the packs. They still buy nothing.
     dll.set_body("RealMoneyStoreManager::Start", coin_store_start(), max_stack=8)
+    # The daily spin and free pack notifications repeat 0, 1, 2, 7, 14 and 30 days on. The notification
+    # library turns the wait into milliseconds in a 32-bit number, and 30 days do not fit (24.8 days
+    # do), so the "30 days" one went off at once each time the game set them. 21 days fits.
+    dll.replace_in_body("NotificationRegister::.ctor", b"\x06\x1f\x1e\x6f", b"\x06\x1f\x15\x6f", 2)
     return bytes(dll.data)
 
 

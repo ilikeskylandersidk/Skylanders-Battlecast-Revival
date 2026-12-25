@@ -1155,11 +1155,18 @@ def free_pack_available(state):
 
 
 def free_pack_status(state):
-    later = int(state.get("free_pack_at", 0) + FREE_PACK_COOLDOWN)
+    """The game sets its free pack notifications from alertTime (PlayerDataManager::
+    ScheduleLocalFreePackNotifications): with the pack waiting and alertTime still ahead, at alertTime;
+    otherwise at alertTime + 1 day. Each comes again 1, 2, 7, 14 and 30 days later.
+    So while the pack is on its timer, alertTime is the time it is ready less a day: the first
+    notification then comes when the pack is ready. (Sending the ready time itself put it a day late.)
+    While it waits, alertTime is in the past and the next ones come a day later."""
+    now = int(time.time())
+    ready = int(state.get("free_pack_at", 0) + FREE_PACK_COOLDOWN)
     if free_pack_available(state):
-        later = int(time.time()) + FREE_PACK_COOLDOWN
-    return {"available": free_pack_available(state), "nextPayout": later, "alertTime": later,
-            "reminderTime": later}
+        return {"available": True, "nextPayout": now + FREE_PACK_COOLDOWN,
+                "alertTime": max(ready, now - 3600), "reminderTime": now + 2 * 3600}
+    return {"available": False, "nextPayout": ready, "alertTime": ready - 86400, "reminderTime": ready}
 
 
 def claim_free_pack(state):
