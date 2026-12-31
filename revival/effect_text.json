@@ -1402,5 +1402,11 @@
  "chillbill_guy_name": "CHILL BILL",
  "triggerhappy_highnoon_name": "HIGH NOON TRIGGER HAPPY",
  "hothead_obsidian_name": "OBSIDIAN HOT HEAD",
- "shrednaught_name": "SHREDNAUGHT"
+ "shrednaught_name": "SHREDNAUGHT",
+ "ability_sonicboom_desc": "Add a random card that costs 1 to your hand.",
+ "ability_prismbreak_desc": "Gain a crystal at the start of your next turn.",
+ "ability_hothead_obsidian_name": "BOILING POINT",
+ "ability_hothead_obsidian_desc": "Deal 20 damage to Hot Head. Gain a crystal.",
+ "ability_triggerhappy_highnoon_name": "HIGH NOON",
+ "ability_triggerhappy_highnoon_desc": "Add a random gear card to your hand."
 }

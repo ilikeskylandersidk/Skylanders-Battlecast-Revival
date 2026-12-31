@@ -234,6 +234,8 @@ def add_card_text(text, title):
     pages, abilities = web_pages()
 
     def ability_for(stem):
+        if stem.endswith(("hothead_obsidian", "hothead_venting", "triggerhappy_highnoon")):
+            return None    # their power differs from the original's, so the website text is wrong
         wanted = plain_key(re.sub(r"^(special)?ability_", "", stem))
         return next((v for k, v in abilities.items() if wanted.startswith(k)), None)
 
