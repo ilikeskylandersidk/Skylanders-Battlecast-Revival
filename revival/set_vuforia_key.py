@@ -29,8 +29,12 @@ SCAN_APK = HERE / "Battlecast-scan.apk"     # patch_apk.py --scan
 
 
 def enabled():
-    """SCAN is on when there is a key to put in and a game build with the button working."""
-    return KEY_FILE.exists() and SCAN_APK.exists()
+    """SCAN is on when there is a key to put in and a game build with the button working.
+
+    On a phone (the server runs in Termux) the build is already installed, so there is no APK to find.
+    """
+    on_phone = "/com.termux/" in HERE.as_posix()
+    return KEY_FILE.exists() and (on_phone or SCAN_APK.exists())
 
 
 def read_key():

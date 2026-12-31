@@ -702,5 +702,10 @@
   "1500_coins_999promo_description": "1,500 coins",
   "1600_coins_999promo_name": "Chest of Coins",
   "1600_coins_999promoprice": "Not for sale",
-  "1600_coins_999promo_description": "1,600 coins"
+  "1600_coins_999promo_description": "1,600 coins",
+  "10_battle_pack_1price": "Not for sale",
+  "10_battle_pack_2price": "Not for sale",
+  "50_daily_coins_name": "Daily Coins",
+  "50_daily_coinsprice": "Not for sale",
+  "50_daily_coins_description": "Coins every day."
 }
